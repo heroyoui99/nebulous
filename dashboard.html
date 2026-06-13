@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Nebulous</title>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20260612v7">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20260612v7">
+</head>
+<body>
+  <div class="dash-frame">
+    <div class="container">
+      <header class="dash-header">
+      <h1>Dashboard</h1>
+      <div class="dash-user">
+        <span id="dash-user-name">User</span>
+        <button id="logout-btn" class="service-toggle">Log out</button>
+      </div>
+    </header>
+
+    <section class="balance-card">
+      <h2>Current Balance</h2>
+      <div class="balance-amount" id="balance-amount">0</div>
+      <div class="balance-currency">DZ Dinar</div>
+    </section>
+
+    <section class="services-section">
+      <h2>Unlocked Services</h2>
+      <div class="dash-services" id="dash-services">
+        <!-- populated by JS -->
+      </div>
+    </section>
+  </div>
+</div>
+
+  <script src="assets/js/dashboard.js?v=20260612v7"></script>
+</body>
+</html>

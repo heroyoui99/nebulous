@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nebulous | Engineering the Future, Together</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <meta name="description" content="Nebulous - Software consultancy building resilient, future-ready solutions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=Ubuntu:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20260612v7">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20260612v7">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="#" class="logo">
+        <img src="assets/img/logo.png" alt="Nebulous" class="logo-mark">
+        <span class="logo-text">Nebulous</span>
+      </a>
+      <div class="nav-links">
+        <a href="#services" class="nav-link active" data-i18n="nav.services">Services</a>
+        <a href="#about" class="nav-link" data-i18n="nav.about">About</a>
+        <a href="#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
+        <div class="lang-selector" data-component="LanguageSelector">
+          <button id="lang-toggle" class="lang-btn" aria-label="Switch language">English</button>
+          <ul class="lang-menu" data-state="closed">
+            <li><button data-lang="en" class="lang-option">🇬🇧 English</button></li>
+            <li><button data-lang="fr" class="lang-option">🇫🇷 Français</button></li>
+            <li><button data-lang="ar" class="lang-option">🇩🇿 العربية</button></li>
+          </ul>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">☀️</button>
+        <button id="open-ai-chat" class="ai-chat-trigger" aria-label="Consult AI">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 1 1 0 2h-1v1a2 2 0 1 1-4 0v-1H9v1a2 2 0 1 1-4 0v-1H4a1 1 0 1 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2z"/>
+          </svg>
+          <span class="ai-chat-label">Consult AI</span>
+        </button>
+
+        <!-- Logged-out -->
+        <div id="nav-auth-guest" class="nav-auth-group">
+          <button id="open-auth" class="btn btn-primary auth-cta" type="button">Log in</button>
+          <button id="open-signup" class="btn btn-primary auth-cta" type="button" style="margin-left:6px;">Sign up</button>
+        </div>
+
+        <!-- Logged-in (hidden initially) -->
+        <div id="nav-auth-user" class="nav-auth-group hidden">
+          <span id="header-balance" class="user-balance">💰 0 DZD</span>
+          <a id="admin-dashboard-link" class="btn btn-ghost admin-dashboard-link hidden" href="/admin.html">Dashboard</a>
+          <div class="profile-wrap">
+            <button id="profile-btn" class="btn btn-ghost profile-btn" type="button">
+              <img id="profile-avatar-preview" src="assets/img/logo.png" alt="Avatar" class="profile-avatar">
+              <span id="profile-username-preview" class="profile-username-preview">User</span>
+              <span class="profile-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="profile-menu" class="profile-menu hidden">
+              <a id="profile-settings-link" class="profile-menu-item" href="#settings">Profile Settings</a>
+              <button id="logout-btn" class="profile-menu-item" type="button">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-menu-toggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </nav>
+
+  <section id="home" class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="container hero-content">
+      <h1 class="hero-title anim-in">Nebulous</h1>
+      <p class="hero-subtitle anim-in" data-i18n="hero.subtitle">Engineering the Future, Together.</p>
+      <a href="#signup" class="cta-button anim-in" data-i18n="hero.cta">Get Started</a>
+    </div>
+  </section>
+
+  <section id="signup" class="signup">
+    <div class="container">
+      <h2 class="section-title anim-in" data-i18n="signup.title">Create your account</h2>
+      <p class="section-description anim-in" data-i18n="signup.subtitle">Join Nebulous and start building the future.</p>
+      <form id="signup-form" class="contact-form anim-in" novalidate>
+        <div class="form-row">
+          <input type="text" name="fullname" placeholder="Full name" required>
+          <input type="text" name="username" placeholder="Username" required>
+        </div>
+        <input type="email" name="email" placeholder="Email address" required>
+        <div class="form-row">
+          <input type="password" name="password" placeholder="Password" required>
+          <input type="password" name="confirm" placeholder="Re-type password" required>
+        </div>
+        <div class="captcha">
+          <div class="captcha-box">
+            <span id="captcha-q"></span>
+            <input type="text" name="captcha" placeholder="Answer" required>
+            <button type="button" id="captcha-refresh" class="captcha-refresh" aria-label="Refresh captcha">↻</button>
+          </div>
+          <p class="form-hint" data-i18n="signup.captchaHint">Type the result of the sum above.</p>
+        </div>
+        <button type="submit" class="submit-button" data-i18n="signup.submit">Sign up</button>
+      </form>
+      <p id="signup-success" class="form-success hidden" data-i18n="signup.success">Account created successfully.</p>
+    </div>
+  </section>
+
+  <section id="services" class="services">
+    <div class="container">
+      <h2 class="section-title anim-in" data-i18n="services.title">Services</h2>
+      <p class="section-description anim-in" data-i18n="services.description">Select a service to see how Nebulous can help.</p>
+      <div class="services-grid">
+        <div class="service-card anim-in" data-service="software">
+          <div class="service-icon">💻</div>
+          <h3 data-i18n="services.software">Software Development</h3>
+          <p data-i18n="services.softwareShort">Software apps for individuals and business, built fast and reliable.</p>
+          <div class="service-detail hidden" data-i18n="services.softwareDetail">Nebulous builds complete software solutions: desktop and Android application packages, full-stack web platforms, and cloud-native services. We serve small projects with fast delivery and enterprise teams with secure, scalable architecture. Our process covers requirements, design, engineering, testing, and deployment. We also provide ongoing support and integrations so your systems stay reliable as you grow.</div>
+          <button type="button" class="service-toggle" data-i18n="services.readMore">Learn more</button>
+        </div>
+        <div class="service-card anim-in" data-service="cloud">
+          <div class="service-icon">☁️</div>
+          <h3 data-i18n="services.cloud">Cloud Solutions</h3>
+          <p data-i18n="services.cloudShort">Cloud services and scalable hosting built for reliability.</p>
+          <div class="service-detail hidden" data-i18n="services.cloudDetail">We provide cloud infrastructure and managed services so you can focus on your product. Our offering includes VPS hosting, domain setup, storage and backup design, container and serverless deployment, monitoring, and incident response. We design for cost efficiency, uptime, and security, whether you are launching a new workload or migrating an existing one.</div>
+          <button type="button" class="service-toggle" data-i18n="services.readMore">Learn more</button>
+        </div>
+        <div class="service-card anim-in" data-service="ai">
+          <div class="service-icon">🤖</div>
+          <h3 data-i18n="services.ai">AI Integration</h3>
+          <p data-i18n="services.aiShort">AI systems that improve decisions and automate workflows.</p>
+          <div class="service-detail hidden" data-i18n="services.aiDetail">We integrate practical AI into your business: document understanding, recommendation systems, forecasting, automation workflows, and conversational assistants. We evaluate fit first, then deliver production-ready models, prompt pipelines, data prep, and monitoring. The goal is measurable impact: faster operations, lower cost, better customer experience, and decisions backed by data.</div>
+          <button type="button" class="service-toggle" data-i18n="services.readMore">Learn more</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="container">
+      <h2 class="section-title anim-in" data-i18n="about.title">About Nebulous</h2>
+      <p class="about-tagline anim-in" data-i18n="about.tagline">Navigating the Future, Defined by Innovation.</p>
+      <p class="about-text anim-in" data-i18n="about.p1">At Nebulous, we believe that the most powerful solutions are those that simplify complexity. Based in Algeria and serving a global audience, we are a software and technology consultancy committed to architecting the digital infrastructure of tomorrow.</p>
+      <p class="about-text anim-in" data-i18n="about.p2">We don't just build software; we engineer environments where businesses can expand, adapt, and thrive. From cloud-native applications to sophisticated AI-driven integrations, our work is the bridge between your current operations and your ultimate potential.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="container">
+      <h2 class="section-title anim-in" data-i18n="contact.title">Contact</h2>
+      <form id="contact-form" class="contact-form">
+        <div class="form-row">
+          <input type="text" name="name" placeholder="Your name" required>
+          <input type="email" name="email" placeholder="Email address" required>
+        </div>
+        <textarea name="message" placeholder="Message" rows="5" required></textarea>
+        <button type="submit" class="submit-button" data-i18n="contact.submit">Send message</button>
+      </form>
+      <p id="form-success" class="form-success hidden" data-i18n="contact.success">Thanks. Your message has been received.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-links">
+            <a href="#privacy" data-i18n="footer.privacy">Privacy Policy</a>
+            <a href="#terms" data-i18n="footer.terms">Terms of Service</a>
+            <a href="#contact" data-i18n="nav.contact">Contact</a>
+            <a href="#signup" data-i18n="nav.getStarted">Get Started</a>
+          </div>
+          <p class="footer-bottom">© <span id="current-year"></span> Nebulous</p>
+        </div>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook" class="social-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></a>
+          <a href="#" aria-label="X" class="social-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="#" aria-label="LinkedIn" class="social-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="#" aria-label="GitHub" class="social-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+        </div>
+      </div>
+      <button id="cookie-settings-trigger" class="footer-settings" data-i18n="footer.cookieSettings">Cookie Settings</button>
+    </div>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-modal="true">
+    <div class="cookie-inner">
+      <p class="cookie-text" data-i18n="cookie.text">We use cookies to improve your experience. By continuing, you accept our <a href="#privacy">Privacy Policy</a>.</p>
+      <div class="cookie-actions">
+        <button class="cookie-btn cookie-reject" data-i18n="cookie.reject">Reject All</button>
+        <button class="cookie-btn cookie-manage" data-i18n="cookie.manage">Manage Preferences</button>
+        <button class="cookie-btn cookie-accept" data-i18n="cookie.accept">Accept All</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cookie-modal" class="cookie-modal hidden" aria-modal="true" role="dialog">
+    <div class="cookie-modal-backdrop"></div>
+    <div class="cookie-modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="cookie.title">Cookie Preferences</h3>
+        <button id="cookie-modal-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="cookie-groups">
+        <label class="cookie-item">
+          <input type="checkbox" disabled checked>
+          <span data-i18n="cookie.essential">Essential</span>
+        </label>
+        <label class="cookie-item">
+          <input type="checkbox" id="cookie-marketing">
+          <span data-i18n="cookie.marketing">Marketing</span>
+        </label>
+        <label class="cookie-item">
+          <input type="checkbox" id="cookie-analytics">
+          <span data-i18n="cookie.analytics">Analytics</span>
+        </label>
+      </div>
+      <button class="submit-button" id="cookie-save" data-i18n="cookie.save">Save preferences</button>
+    </div>
+  </div>
+
+  <div id="terms-modal" class="terms-modal hidden" aria-modal="true" role="dialog">
+    <div class="cookie-modal-backdrop"></div>
+    <div class="terms-modal-dialog">
+      <div class="modal-header">
+        <h3 id="terms-title" data-i18n="footer.terms">Terms of Service</h3>
+        <button id="terms-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="terms-body" class="terms-body" data-i18n="terms.placeholder">
+        Placeholder terms and conditions text goes here. Replace with your full legal text.
+      </div>
+    </div>
+  </div>
+
+  <div id="ai-chat-modal" class="ai-chat-modal hidden" aria-modal="true" role="dialog">
+    <div class="ai-chat-backdrop"></div>
+    <div class="ai-chat-dialog">
+      <div class="ai-chat-header">
+        <div>
+          <div class="ai-chat-title">Nebulous AI Assistant</div>
+          <div class="ai-chat-subtitle" data-i18n="ai.subtitle">Ask anything about our services.</div>
+        </div>
+        <button id="ai-chat-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="ai-chat-messages" class="ai-chat-messages"></div>
+      <form id="ai-chat-form" class="ai-chat-input-row">
+        <input type="text" id="ai-chat-input" class="ai-chat-input" autocomplete="off" placeholder="Type your question..." required />
+        <button type="submit" class="btn btn-primary ai-chat-send" data-i18n="ai.ask">Ask</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="privacy-modal" class="terms-modal hidden" aria-modal="true" role="dialog">
+    <div class="cookie-modal-backdrop"></div>
+    <div class="terms-modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="footer.privacy">Privacy Policy</h3>
+        <button id="privacy-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="privacy-body" class="terms-body" data-i18n="privacy.placeholder">
+        Placeholder privacy policy text goes here. Replace with your full legal text.
+      </div>
+    </div>
+  </div>
+
+  <div id="auth-modal" class="modal hidden" aria-modal="true" role="dialog">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="auth.login">Log in</h3>
+        <button id="auth-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="login-form" class="contact-form">
+        <input type="text" name="username" placeholder="Username or email" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit" class="submit-button" data-i18n="auth.submit">Log in</button>
+      </form>
+      <p class="divider"><span data-i18n="auth.social">Or continue with</span></p>
+      <div class="social-row">
+        <button aria-label="Google" class="social-round" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+        </button>
+        <button aria-label="X" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></button>
+        <button aria-label="Facebook" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="signup-modal" class="modal hidden" aria-modal="true" role="dialog">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="signup.title">Create your account</h3>
+        <button id="signup-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="signup-form-modal" class="contact-form">
+        <div class="form-row">
+          <input type="text" name="fullname" placeholder="Full name" required>
+          <input type="text" name="username" placeholder="Username" required>
+        </div>
+        <input type="email" name="email" placeholder="Email address" required>
+        <div class="form-row">
+          <input type="password" name="password" placeholder="Password" required>
+          <input type="password" name="confirm" placeholder="Re-type password" required>
+        </div>
+        <div class="captcha">
+          <div class="captcha-box">
+            <span id="captcha-q-modal"></span>
+            <input type="text" name="captcha" placeholder="Answer" required>
+            <button type="button" class="captcha-refresh" data-target="captcha-q-modal" aria-label="Refresh captcha">↻</button>
+          </div>
+          <p class="form-hint" data-i18n="signup.captchaHint">Type the result of the sum above.</p>
+        </div>
+        <button type="submit" class="submit-button" data-i18n="signup.submit">Sign up</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="profile-modal" class="modal hidden" aria-modal="true" role="dialog">
+    <div class="modal-overlay"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Profile Settings</h3>
+        <button id="profile-modal-close" class="btn btn-ghost" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-tabs">
+          <button class="tab active" data-tab="tab-personal">👤 Personal</button>
+          <button class="tab" data-tab="tab-security">🔒 Security</button>
+          <button class="tab" data-tab="tab-preferences">🌍 Preferences</button>
+          <button class="tab" data-tab="tab-notifications">🔔 Notifications</button>
+          <button class="tab" data-tab="tab-developer">⚡ Developer</button>
+        </div>
+        <div id="tab-personal" class="tab-content">
+          <div class="avatar-upload">
+            <img id="modal-avatar-preview" src="assets/img/logo.png" alt="Avatar preview" class="avatar-preview">
+            <div class="avatar-actions">
+              <button id="modal-avatar-btn" class="btn btn-primary" type="button">Upload New</button>
+              <button id="modal-avatar-remove" class="btn btn-ghost" type="button">Remove</button>
+            </div>
+            <input id="modal-avatar-input" type="file" accept="image/*" style="display:none;">
+          </div>
+          <div class="settings-row">
+            <label for="profile-fullname">Full Name</label>
+            <input id="profile-fullname" type="text" placeholder="Full name" value="">
+          </div>
+          <div class="settings-row">
+            <label for="profile-username">Username</label>
+            <input id="profile-username" type="text" placeholder="Username" value="">
+            <small class="admin-muted">Changeable username</small>
+          </div>
+          <div class="settings-row">
+            <label for="profile-email">Email Address</label>
+            <input id="profile-email" type="email" placeholder="Email" value="">
+          </div>
+          <div class="settings-row">
+            <label for="profile-phone">Phone Number</label>
+            <input id="profile-phone" type="tel" placeholder="+213..." value="">
+          </div>
+          <div class="settings-row">
+            <label for="profile-bio">Bio</label>
+            <textarea id="profile-bio" maxlength="150" placeholder="Short description..."></textarea>
+          </div>
+        </div>
+        <div id="tab-security" class="tab-content hidden">
+          <div class="settings-row">
+            <label>Two-Factor Authentication</label>
+            <label class="switch">
+              <input id="profile-2fa" type="checkbox">
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Enable 2FA (SMS or Authenticator)</small>
+          </div>
+          <div class="settings-row">
+            <label for="profile-current-password">Current Password</label>
+            <input id="profile-current-password" type="password" placeholder="Current password">
+          </div>
+          <div class="settings-row">
+            <label for="profile-new-password">New Password</label>
+            <input id="profile-new-password" type="password" placeholder="New password">
+          </div>
+          <div class="settings-row">
+            <label for="profile-confirm-password">Confirm New Password</label>
+            <input id="profile-confirm-password" type="password" placeholder="Confirm new password">
+          </div>
+          <div class="settings-row">
+            <label>Active Sessions</label>
+            <ul class="session-list" id="active-sessions">
+              <li id="active-sessions-fallback">No active sessions found.</li>
+            </ul>
+            <button id="logout-other-devices" class="btn btn-danger" type="button">Log out of all other devices</button>
+          </div>
+        </div>
+        <div id="tab-preferences" class="tab-content hidden">
+          <div class="settings-row">
+            <label for="profile-theme">Theme</label>
+            <select id="profile-theme">
+              <option value="light">Light Mode</option>
+              <option value="dark">Dark Mode</option>
+              <option value="system">System Default</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="profile-language">Language</label>
+            <select id="profile-language">
+              <option value="en">English</option>
+              <option value="fr">French</option>
+              <option value="ar">Arabic</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="profile-currency">Currency Display</label>
+            <select id="profile-currency">
+              <option value="DZD">DZD</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="profile-timezone">Timezone</label>
+            <select id="profile-timezone">
+              <option value="Africa/Algiers">Africa/Algiers</option>
+              <option value="UTC">UTC</option>
+              <option value="Europe/Paris">Europe/Paris</option>
+            </select>
+          </div>
+        </div>
+        <div id="tab-notifications" class="tab-content hidden">
+          <div class="settings-row">
+            <label>Email Notifications</label>
+            <label class="switch">
+              <input id="notif-email" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Weekly summaries</small>
+          </div>
+          <div class="settings-row">
+            <label class="switch">
+              <input id="notif-users" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">New user registrations</small>
+          </div>
+          <div class="settings-row">
+            <label class="switch">
+              <input id="notif-security" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Security alerts</small>
+          </div>
+          <div class="settings-row">
+            <label>Push / In-App</label>
+            <label class="switch">
+              <input id="notif-push" type="checkbox">
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Live in-app alerts</small>
+          </div>
+        </div>
+        <div id="tab-developer" class="tab-content hidden">
+          <div class="settings-row">
+            <label for="api-key">API Key</label>
+            <input id="api-key" type="password" placeholder="API key" value="">
+            <div class="admin-actions">
+              <button id="reveal-api-key" class="btn btn-ghost" type="button">👁️ Reveal</button>
+              <button id="copy-api-key" class="btn btn-ghost" type="button">📋 Copy</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <label>Connected Accounts</label>
+            <button id="google-account-btn" class="btn btn-ghost" type="button">🌐 Link Google Account</button>
+            <button id="github-account-btn" class="btn btn-ghost" type="button">🐙 Link GitHub</button>
+            <input id="connected-google" type="hidden" value="">
+            <input id="connected-github" type="hidden" value="">
+            <small class="admin-muted" id="connected-status">No accounts connected</small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span id="profile-modal-status" class="admin-muted"></span>
+        <form id="profile-form" style="display:inline-flex;gap:8px;">
+          <button id="save-profile" class="btn btn-primary" type="submit">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script src="assets/js/main.js?v=20260612v7"></script>

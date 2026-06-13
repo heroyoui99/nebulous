@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | Nebulous</title>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20260612v7">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20260612v7">
+</head>
+<body>
+  <div class="container">
+    <header class="dash-header">
+      <div class="dash-brand">
+        <span class="dash-site-name" id="site-name-display">Nebulous</span>
+      </div>
+      <nav class="dash-nav">
+        <span class="profile-wrap">
+          <button id="profile-btn" class="btn btn-ghost">Admin ▾</button>
+          <div id="profile-menu" class="profile-menu hidden">
+            <div class="profile-header">
+              <img id="profile-avatar-preview" src="assets/img/logo.png" alt="Avatar" class="profile-avatar">
+              <div>
+                <div class="profile-email" id="admin-user-name">admin@example.com</div>
+                <div class="profile-muted" id="admin-user-email">admin@example.com</div>
+              </div>
+            </div>
+            <button id="profile-settings-btn" class="btn btn-ghost" type="button" data-label="Profile Settings">⚙️</button>
+            <button id="avatar-change-btn" class="btn btn-ghost" type="button" data-label="Avatar Change">🖼️</button>
+            <span id="profile-status" class="profile-status"></span>
+          </div>
+        </span>
+        <span class="admin-balance">
+          <span aria-hidden="true">💰</span>
+          <span id="admin-balance-amount">0</span> DZD
+        </span>
+        <a id="nav-home" class="btn btn-ghost" href="/">Go to Website</a>
+      </nav>
+    </header>
+
+    <section class="admin-layout">
+      <aside class="sidebar">
+        <button class="sidebar-btn active" data-panel="panel-overview" aria-label="Overview">
+          📊 Overview
+        </button>
+        <button class="sidebar-btn" data-panel="panel-users" aria-label="Users">
+          👥 Users
+        </button>
+        <button class="sidebar-btn" data-panel="panel-settings" aria-label="Settings">
+          ⚙️ Settings
+        </button>
+      </aside>
+
+      <div class="panel-area">
+        <section id="panel-overview" class="panel">
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-value" id="stat-users">-</div>
+              <div class="stat-label">Total users</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="stat-balance">-</div>
+              <div class="stat-label">Total balance</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="stat-unlocked">-</div>
+              <div class="stat-label">Unlocked services</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="stat-admins">-</div>
+              <div class="stat-label">Admins</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-users" class="panel hidden">
+          <div class="card">
+            <div class="card-title">Users</div>
+            <div class="table-controls">
+              <input type="text" id="user-search" placeholder="Search by username...">
+              <select id="role-filter">
+                <option value="all">All roles</option>
+                <option value="admin">Admin</option>
+                <option value="user">User</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Balance</th>
+                    <th>Unlocked</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users"></tbody>
+              </table>
+            </div>
+            <div id="admin-balances" class="admin-list" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <section id="panel-settings" class="panel hidden">
+          <div class="card">
+            <div class="card-title">Site Settings</div>
+            <div class="settings-row">
+              <label for="setting-site-name">Site name</label>
+              <input id="setting-site-name" type="text" placeholder="Site name" value="Nebulous">
+            </div>
+            <div class="settings-row">
+              <label for="setting-slogan">Slogan</label>
+              <input id="setting-slogan" type="text" placeholder="Slogan" value="Engineering the Future, Together.">
+            </div>
+            <div class="settings-row">
+              <label for="setting-theme">Theme</label>
+              <select id="setting-theme">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+            <div class="settings-actions">
+              <button id="get-settings" class="btn btn-ghost" type="button">Reload saved settings</button>
+              <button id="save-settings" class="btn btn-primary" type="button">Save settings</button>
+            </div>
+            <p id="settings-status" class="admin-muted" style="margin-top:8px;"></p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- Profile Settings Modal -->
+  <div id="profile-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Profile Settings</h3>
+        <button id="profile-modal-close" class="btn btn-ghost" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-tabs">
+          <button class="tab active" data-tab="tab-personal">👤 Personal</button>
+          <button class="tab" data-tab="tab-security">🔒 Security</button>
+          <button class="tab" data-tab="tab-preferences">🌍 Preferences</button>
+          <button class="tab" data-tab="tab-notifications">🔔 Notifications</button>
+          <button class="tab" data-tab="tab-developer">⚡ Developer</button>
+        </div>
+
+        <div id="tab-personal" class="tab-content">
+          <div class="avatar-upload">
+            <img id="modal-avatar-preview" src="assets/img/logo.png" alt="Avatar preview" class="avatar-preview">
+            <div class="avatar-actions">
+              <button id="modal-avatar-btn" class="btn btn-primary" type="button">Upload New</button>
+              <button id="modal-avatar-remove" class="btn btn-ghost" type="button">Remove</button>
+            </div>
+            <input id="modal-avatar-input" type="file" accept="image/*" style="display:none;">
+          </div>
+          <div class="settings-row">
+            <label for="profile-fullname">Full Name</label>
+            <input id="profile-fullname" type="text" placeholder="Full name" value="">
+          </div>
+          <div class="settings-row">
+            <label for="profile-username">Username</label>
+            <input id="profile-username" type="text" placeholder="Username" value="">
+            <small class="admin-muted">Changeable username</small>
+          </div>
+          <div class="settings-row">
+            <label for="profile-email">Email Address</label>
+            <input id="profile-email" type="email" placeholder="Email" value="">
+          </div>
+          <div class="settings-row">
+            <label for="profile-phone">Phone Number</label>
+            <input id="profile-phone" type="tel" placeholder="+213..." value="">
+          </div>
+          <div class="settings-row">
+            <label for="profile-bio">Bio</label>
+            <textarea id="profile-bio" maxlength="150" placeholder="Short description..."></textarea>
+          </div>
+        </div>
+
+        <div id="tab-security" class="tab-content hidden">
+          <div class="settings-row">
+            <label for="profile-current-password">Current Password</label>
+            <input id="profile-current-password" type="password" placeholder="Current password">
+          </div>
+          <div class="settings-row">
+            <label for="profile-new-password">New Password</label>
+            <input id="profile-new-password" type="password" placeholder="New password">
+          </div>
+          <div class="settings-row">
+            <label for="profile-confirm-password">Confirm New Password</label>
+            <input id="profile-confirm-password" type="password" placeholder="Confirm new password">
+          </div>
+          <div class="settings-row">
+            <label>Two-Factor Authentication</label>
+            <label class="switch">
+              <input id="profile-2fa" type="checkbox">
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Enable 2FA (SMS or Authenticator)</small>
+          </div>
+          <div class="settings-row">
+            <label>Active Sessions</label>
+            <ul class="session-list" id="active-sessions">
+              <li id="active-sessions-fallback">No active sessions found.</li>
+            </ul>
+            <button id="logout-other-devices" class="btn btn-ghost" type="button">Log out of all other devices</button>
+          </div>
+        </div>
+
+        <div id="tab-preferences" class="tab-content hidden">
+          <div class="settings-row">
+            <label for="profile-theme">Theme</label>
+            <select id="profile-theme">
+              <option value="light">Light Mode</option>
+              <option value="dark">Dark Mode</option>
+              <option value="system">System Default</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="profile-language">Language</label>
+            <select id="profile-language">
+              <option value="en">English</option>
+              <option value="fr">French</option>
+              <option value="ar">Arabic</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="profile-currency">Currency Display</label>
+            <select id="profile-currency">
+              <option value="DZD">DZD</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="profile-timezone">Timezone</label>
+            <select id="profile-timezone">
+              <option value="Africa/Algiers">Africa/Algiers</option>
+              <option value="UTC">UTC</option>
+              <option value="Europe/Paris">Europe/Paris</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tab-notifications" class="tab-content hidden">
+          <div class="settings-row">
+            <label>Email Notifications</label>
+            <label class="switch">
+              <input id="notif-email" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Weekly summaries</small>
+          </div>
+          <div class="settings-row">
+            <label class="switch">
+              <input id="notif-users" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">New user registrations</small>
+          </div>
+          <div class="settings-row">
+            <label class="switch">
+              <input id="notif-security" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Security alerts</small>
+          </div>
+          <div class="settings-row">
+            <label>Push / In-App</label>
+            <label class="switch">
+              <input id="notif-push" type="checkbox">
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Live in-app alerts</small>
+          </div>
+        </div>
+
+        <div id="tab-developer" class="tab-content hidden">
+          <div class="settings-row">
+            <label for="api-key">API Key</label>
+            <input id="api-key" type="password" placeholder="Gemini / Firebase / backend key" value="">
+            <div class="admin-actions">
+              <button id="reveal-api-key" class="btn btn-ghost" type="button">👁️ Reveal</button>
+              <button id="copy-api-key" class="btn btn-ghost" type="button">📋 Copy</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <label>Connected Accounts</label>
+            <button id="google-account-btn" class="btn btn-ghost" type="button">🌐 Link Google Account</button>
+            <button id="github-account-btn" class="btn btn-ghost" type="button">🐙 Link GitHub</button>
+            <input id="connected-google" type="hidden" value="">
+            <input id="connected-github" type="hidden" value="">
+            <small class="admin-muted" id="connected-status">No accounts connected</small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span id="profile-modal-status" class="admin-muted"></span>
+        <form id="profile-form" style="display:inline-flex;gap:8px;">
+          <button id="save-profile" class="btn btn-primary" type="submit">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/dashboard.js?v=20260612v7"></script>
+</body>
+</html>

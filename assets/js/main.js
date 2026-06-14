@@ -29,13 +29,13 @@ const t = {
     'services.software':'Développement logiciel','services.cloud':'Solutions cloud','services.ai':'Intégration IA',
     'services.softwareShort':'Packs logiciels et web pour particuliers et entreprises.','services.cloudShort':'Services cloud et hébergement scalable pensés pour la fiabilité.','services.aiShort':'Systèmes IA pour automatiser les flux et améliorer les décisions.',
     'services.softwareDetail':'Nebulous réalise des solutions logicielles complètes : packs applications desktop et Android, plateformes web full-stack, services cloud-native. Nous livrons vite pour les petits projets et concevons des architectures sécurisées et évolutives pour les équipes entreprises. Notre processus couvre le cadrage, la conception, le développement, les tests, le déploiement, puis le support et les intégrations pour garantir la fiabilité durable.',
-    'services.cloudDetail':'Nous proposons infrastructure cloud et services managés pour que vous vous concentriez sur votre produit. Notre offre inclut hébergement VPS, configuration de domaines, stockage et sauvegarde, déploiement en conteneurs et serverless, monitoring et réponse aux incidents. Nous concevons pour l’efficacité économique, la disponibilité et la sécurité, que vous lanciez un nouveau service ou migriez un existant.',
-    'services.aiDetail':'Nous intégrons l’IA dans vos opérations : compréhension documentaire, systèmes de recommandation, prévisions, automatisation et assistants conversationnels. Nous évaluons d’abord la pertinence, puis livrons modèles prêts pour la production, pipelines prompt, préparation des données et monitoring. L’objectif est un impact mesurable : gains de rapidité, baisse des coûts, meilleure expérience client et décisions appuyées par les données.',
+    'services.cloudDetail':'Nous proposons infrastructure cloud et services managés pour que vous vous concentriez sur votre produit. Notre offre inclut hébergement VPS, configuration de domaines, stockage et sauvegarde, déploiement en conteneurs et serverless, monitoring et réponse aux incidents. Nous concevons pour l\'efficacité économique, la disponibilité et la sécurité, que vous lanciez un nouveau service ou migriez un existant.',
+    'services.aiDetail':'Nous intégrons l\'IA dans vos opérations : compréhension documentaire, systèmes de recommandation, prévisions, automatisation et assistants conversationnels. Nous évaluons d\'abord la pertinence, puis livrons modèles prêts pour la production, pipelines prompt, préparation des données et monitoring. L\'objectif est un impact mesurable : gains de rapidité, baisse des coûts, meilleure expérience client et décisions appuyées par les données.',
     'services.readMore':'En savoir plus','services.showLess':'Voir moins',
     'about.title':'À propos de Nebulous','about.tagline':'Naviguer vers l\'avenir, défini par l\'innovation.',
     'about.p1':'Chez Nebulous, nous croyons que les solutions les plus puissantes sont celles qui simplifient la complexité. Basé en Algérie et au service d\'un public mondial, nous sommes un cabinet de conseil en logiciels et technologies engagé à concevoir l\'infrastructure numérique de demain.',
     'about.p2':'Nous ne nous limitons pas à créer des logiciels ; nous concevons des environnements où les entreprises peuvent se développer, s\'adapter et prospérer. Des applications cloud natives aux intégrations IA sophistiquées, notre travail fait le lien entre vos opérations actuelles et votre potentiel ultime.',
-    'signup.title':'Créer votre compte','signup.subtitle':'Rejoignez Nebulous et commencez à construire le futur.','signup.submit':'S\'inscrire','signup.success':'Compte créé avec succès.','signup.captchaHint':'Tapez le résultat de l’opération ci-dessus.',
+    'signup.title':'Créer votre compte','signup.subtitle':'Rejoignez Nebulous et commencez à construire le futur.','signup.submit':'S\'inscrire','signup.success':'Compte créé avec succès.','signup.captchaHint':'Tapez le résultat de l\'opération ci-dessus.',
     'contact.title':'Contact','contact.submit':'Envoyer','contact.success':'Merci. Votre message a été reçu.',
     'auth.login':'Connexion','auth.email':'Email','auth.password':'Mot de passe','auth.submit':'Se connecter','auth.close':'Fermer','auth.social':'Ou continuer avec','auth.noAccount':'Vous n\'avez pas de compte ?','auth.signupLink':'S\'inscrire'
   },
@@ -61,6 +61,390 @@ const t = {
 let currentLang = 'en';
 let state = { user: null };
 
+// Toast notification
+function showToast(message, isSuccess = true) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.className = 'toast show' + (isSuccess ? ' success' : '');
+  setTimeout(() => { toast.classList.remove('show'); }, 3000);
+}
+
+// ============================================
+// HEADLINE SWITCHER (10s interval, hover pause)
+// ============================================
+const headlineEl = document.getElementById('dynamicHeadline');
+let isNebulous = true;
+let headlineIntervalId = null;
+let isHoveringHeadline = false;
+
+function updateHeadline() {
+  if (isHoveringHeadline) return;
+  isNebulous = !isNebulous;
+  if (isNebulous) {
+    headlineEl.textContent = 'Nebulous';
+    headlineEl.className = 'headline gradient-text';
+  } else {
+    headlineEl.textContent = 'Managed Services for Algerian Startups';
+    headlineEl.className = 'headline solid-text';
+  }
+}
+
+function startHeadlineTimer() {
+  if (headlineIntervalId) clearInterval(headlineIntervalId);
+  headlineIntervalId = setInterval(() => {
+    if (!isHoveringHeadline) updateHeadline();
+  }, 10000);
+}
+
+const headlineContainer = document.querySelector('.headline-container');
+if (headlineContainer) {
+  headlineContainer.addEventListener('mouseenter', () => {
+    isHoveringHeadline = true;
+    clearInterval(headlineIntervalId);
+    headlineEl.textContent = 'Nebulous';
+    headlineEl.className = 'headline gradient-text';
+    headlineEl.style.animationPlayState = 'paused';
+  });
+  headlineContainer.addEventListener('mouseleave', () => {
+    isHoveringHeadline = false;
+    headlineEl.style.animationPlayState = 'running';
+    startHeadlineTimer();
+  });
+}
+
+// Initialize headline
+headlineEl.textContent = 'Nebulous';
+headlineEl.className = 'headline gradient-text';
+startHeadlineTimer();
+
+// ============================================
+// SERVICES DATA & RENDERING
+// ============================================
+const services = [
+  { id: 'code-review', name: 'AI Code Review', desc: 'Analyze PR diffs, flag bugs.', price: 2000, icon: '🤖' },
+  { id: 'doc-gen', name: 'Doc Generator', desc: 'Generate README & API docs.', price: 1500, icon: '📝' },
+  { id: 'bug-pred', name: 'Bug Prediction', desc: 'Predict potential bugs.', price: 2500, icon: '🔮' },
+  { id: 'legacy', name: 'Legacy Migration', desc: 'Convert old code to modern.', price: 8000, icon: '🔄' },
+  { id: 'sql', name: 'SQL Optimizer', desc: 'Rewrite inefficient SQL.', price: 3000, icon: '⚡' },
+  { id: 'meeting', name: 'Meeting Summarizer', desc: 'Notes & action items.', price: 1800, icon: '🎙️' },
+  { id: 'doc-intel', name: 'Document Intelligence', desc: 'Extract invoice fields.', price: 5000, icon: '📄' }
+];
+
+function renderServices() {
+  const grid = document.getElementById('servicesGrid');
+  if (!grid) return;
+  grid.innerHTML = services.map(s => `
+    <div class="service-card anim-in" data-id="${s.id}">
+      <div class="service-icon">${s.icon}</div>
+      <h3>${s.name}</h3>
+      <p>${s.desc}</p>
+      <div class="price">${s.price.toLocaleString()} DZD</div>
+      <div class="service-actions">
+        <button class="service-toggle" data-id="${s.id}">Learn More</button>
+        <button class="btn btn-buy-once" data-id="${s.id}">Buy Once</button>
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.service-toggle').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      window.location.href = `service.html?id=${id}`;
+    });
+  });
+
+  document.querySelectorAll('.btn-buy-once').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      const service = services.find(s => s.id === id);
+      if (service) {
+        showToast(`Added "${service.name}" to cart!`, true);
+        const badge = document.querySelector('.cart-badge');
+        if (badge) {
+          const current = parseInt(badge.textContent) || 0;
+          badge.textContent = current + 1;
+        }
+      }
+    });
+  });
+}
+
+// ============================================
+// PRICING TIERS DATA & RENDERING
+// ============================================
+const tiers = [
+  { name: 'Basic', monthly: 500, annual: 4800, features: ['10 credits / month', 'All AI services', 'Email support'], colorClass: 'tier-0' },
+  { name: 'Pro', monthly: 1200, annual: 11520, features: ['30 credits / month', 'Priority support', 'API access'], colorClass: 'tier-1' },
+  { name: 'Business', monthly: 2000, annual: 19200, features: ['Unlimited credits', '5 team members', 'Analytics dashboard'], colorClass: 'tier-2' },
+  { name: 'Enterprise', monthly: 3000, annual: 28800, features: ['Unlimited everything', 'On-premise option', 'Dedicated AI agent'], colorClass: 'tier-3' }
+];
+
+function renderTiers(isAnnual) {
+  const grid = document.getElementById('tiersGrid');
+  if (!grid) return;
+  grid.innerHTML = tiers.map(t => {
+    const price = isAnnual ? t.annual : t.monthly;
+    const period = isAnnual ? 'year' : 'month';
+    const originalMonthlyTotal = t.monthly * 12;
+    return `
+      <div class="tier-card ${t.colorClass}">
+        <h3>${t.name}</h3>
+        <div class="tier-price">${price.toLocaleString()} DA/<span>${period}</span></div>
+        ${isAnnual ? `<div class="original-price">${originalMonthlyTotal.toLocaleString()} DA/year</div>` : ''}
+        <ul>${t.features.map(f => `<li>✓ ${f}</li>`).join('')}</ul>
+        <button class="subscribe-btn">Subscribe</button>
+      </div>
+    `;
+  }).join('');
+}
+
+const billingToggle = document.getElementById('billingToggle');
+const monthlyLabel = document.getElementById('monthlyLabel');
+const annualLabel = document.getElementById('annualLabel');
+
+function updateToggleUI() {
+  const isAnnual = billingToggle?.checked ?? false;
+  if (monthlyLabel) monthlyLabel.classList.toggle('active', !isAnnual);
+  if (annualLabel) annualLabel.classList.toggle('active', isAnnual);
+  renderTiers(isAnnual);
+}
+
+if (billingToggle) {
+  billingToggle.addEventListener('change', updateToggleUI);
+}
+
+// Initialize services and tiers
+renderServices();
+renderTiers(false);
+
+// ============================================
+// CART FUNCTIONALITY
+// ============================================
+let cart = [];
+
+function saveCart() {
+  localStorage.setItem('cart', JSON.stringify(cart));
+}
+
+function loadCart() {
+  const saved = localStorage.getItem('cart');
+  if (saved) cart = JSON.parse(saved);
+  updateCartBadge();
+}
+
+function updateCartBadge() {
+  const badge = document.querySelector('.cart-badge');
+  if (badge) badge.textContent = cart.length;
+}
+
+function addToCart(serviceId, fromServicePage = false) {
+  // Search servicesExtended first (for service pages with Coin prices), then services (for main page)
+  const service = [
+    ...(typeof servicesExtended !== 'undefined' ? servicesExtended : []),
+    ...services
+  ].find(s => s.id === serviceId);
+  
+  if (!service) {
+    console.warn('Service not found:', serviceId);
+    showToast('Service not found', false);
+    return;
+  }
+
+  const existingIndex = cart.findIndex(item => item.id === serviceId);
+  if (existingIndex >= 0) {
+    cart[existingIndex].quantity = (cart[existingIndex].quantity || 1) + 1;
+  } else {
+    cart.push({ ...service, quantity: 1 });
+  }
+  saveCart();
+  updateCartBadge();
+  console.log('Added to cart:', service.name, 'Total items:', cart.length);
+  showToast(`"${service.name}" added to cart! (${cart.length} total)`, true);
+}
+
+function removeFromCart(serviceId) {
+  cart = cart.filter(item => item.id !== serviceId);
+  saveCart();
+  updateCartBadge();
+  showToast('Item removed from cart', true);
+}
+
+function clearCart() {
+  cart = [];
+  saveCart();
+  updateCartBadge();
+  showToast('Cart cleared', true);
+}
+
+function openCartModal() {
+  openModal('cart-modal');
+  renderCartModal();
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCartModal() {
+  closeModal('cart-modal');
+  document.body.style.overflow = '';
+}
+
+function renderCartModal() {
+  const cartEmpty = document.getElementById('cart-empty');
+  const cartItems = document.getElementById('cart-items');
+  const cartFooter = document.getElementById('cart-footer');
+  const deleteBtn = document.getElementById('cart-delete-selected');
+  const checkoutBtn = document.getElementById('cart-checkout');
+  const totalPriceEl = document.getElementById('cart-total-price');
+
+  if (!cartEmpty || !cartItems || !cartFooter) {
+    console.warn('Cart modal elements not found');
+    return;
+  }
+
+  // Ensure cart is an array
+  if (!Array.isArray(cart)) {
+    cart = [];
+    saveCart();
+  }
+
+  // Debug: show cart count
+  console.log('renderCartModal called, cart.length:', cart.length);
+  showToast(`Cart opened - ${cart.length} items`, true);
+  
+  if (cart.length === 0) {
+    cartEmpty.classList.remove('hidden');
+    cartItems.classList.add('hidden');
+    cartFooter.classList.add('hidden');
+    if (deleteBtn) deleteBtn.disabled = true;
+    if (checkoutBtn) checkoutBtn.disabled = true;
+    return;
+  }
+
+  cartEmpty.classList.add('hidden');
+  cartItems.classList.remove('hidden');
+  cartFooter.classList.remove('hidden');
+  if (deleteBtn) deleteBtn.disabled = false;
+  if (checkoutBtn) checkoutBtn.disabled = false;
+
+  // Calculate total - each item in its own currency
+  let totalDZD = 0;
+  let totalCoins = 0;
+  cart.forEach(item => {
+    const price = item.price * (item.quantity || 1);
+    if (item.currency === 'Coins') {
+      totalCoins += price;
+    } else {
+      totalDZD += price;
+    }
+  });
+  if (totalPriceEl) {
+    let totalStr = '';
+    if (totalDZD > 0 && totalCoins > 0) {
+      totalStr = `${totalDZD.toLocaleString()} DZD + ${totalCoins.toFixed(2)} Coins`;
+    } else if (totalDZD > 0) {
+      totalStr = `${totalDZD.toLocaleString()} DZD`;
+    } else {
+      totalStr = `${totalCoins.toFixed(2)} Coins`;
+    }
+    totalPriceEl.textContent = totalStr || '0 DZD';
+  }
+
+  try {
+    cartItems.innerHTML = cart.map((item, index) => {
+      const itemPrice = item.price * (item.quantity || 1);
+      const isCoins = item.currency === 'Coins';
+      const priceDisplay = isCoins ? `${itemPrice.toFixed(2)} ${item.currency}` : `${itemPrice.toLocaleString()} DZD`;
+      return `
+        <div class="cart-item" data-id="${item.id}">
+          <label class="cart-item-checkbox">
+            <input type="checkbox" data-index="${index}">
+            <span class="checkmark"></span>
+          </label>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">${priceDisplay}</div>
+          </div>
+          <div class="cart-item-quantity">
+            <button class="qty-btn qty-decrease" data-index="${index}" ${(item.quantity || 1) <= 1 ? 'disabled' : ''}>−</button>
+            <span class="qty-value">${item.quantity || 1}</span>
+            <button class="qty-btn qty-increase" data-index="${index}">+</button>
+          </div>
+          <button class="cart-item-remove" data-index="${index}" aria-label="Remove">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    console.error('Error rendering cart items:', e);
+    cartItems.innerHTML = '<div style="padding: 16px; color: var(--muted);">Error rendering cart items</div>';
+  }
+
+  // Add event listeners for cart item actions
+  cartItems.querySelectorAll('.qty-decrease').forEach(btn => {
+    btn.addEventListener('click', () => changeQuantity(parseInt(btn.dataset.index), -1));
+  });
+  cartItems.querySelectorAll('.qty-increase').forEach(btn => {
+    btn.addEventListener('click', () => changeQuantity(parseInt(btn.dataset.index), 1));
+  });
+  cartItems.querySelectorAll('.cart-item-remove').forEach(btn => {
+    btn.addEventListener('click', () => removeFromCart(cart[parseInt(btn.dataset.index)].id));
+  });
+  cartItems.querySelectorAll('.cart-item-checkbox input').forEach(cb => {
+    cb.addEventListener('change', updateDeleteButtonState);
+  });
+
+  updateDeleteButtonState();
+}
+
+function changeQuantity(index, delta) {
+  if (cart[index]) {
+    cart[index].quantity = Math.max(1, (cart[index].quantity || 1) + delta);
+    saveCart();
+    updateCartBadge();
+    renderCartModal();
+  }
+}
+
+function updateDeleteButtonState() {
+  const deleteBtn = document.getElementById('cart-delete-selected');
+  const checkboxes = document.querySelectorAll('.cart-item-checkbox input');
+  const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+  if (deleteBtn) deleteBtn.disabled = !anyChecked;
+}
+
+function deleteSelectedItems() {
+  const checkboxes = document.querySelectorAll('.cart-item-checkbox input');
+  const toRemove = [];
+  checkboxes.forEach((cb, idx) => {
+    if (cb.checked) toRemove.push(idx);
+  });
+  // Remove in reverse order to keep indices valid
+  toRemove.sort((a, b) => b - a).forEach(idx => {
+    const item = cart[idx];
+    if (item) cart.splice(idx, 1);
+  });
+  saveCart();
+  updateCartBadge();
+  showToast(`${toRemove.length} item(s) removed`, true);
+  renderCartModal();
+}
+
+function checkout() {
+  if (cart.length === 0) return;
+  showToast(`Checkout: ${cart.length} service(s) - Coming soon!`, true);
+}
+
+loadCart();
+
+// ============================================
+// LANGUAGE & THEME
+// ============================================
 function setLanguage(lang) {
   currentLang = lang;
   document.documentElement.lang = lang;
@@ -113,12 +497,89 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.nav-container') && navLinks?.classList.contains('mobile-open')) navLinks.classList.remove('mobile-open');
 });
 
-document.getElementById('contact-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  document.getElementById('contact-form').classList.add('hidden');
-  document.getElementById('form-success').classList.remove('hidden');
+// ============================================
+// COOKIE CONSENT
+// ============================================
+const cookieBanner = document.getElementById('cookie-banner');
+const consent = localStorage.getItem('cookie-consent');
+if (!consent) cookieBanner?.classList.remove('hidden');
+document.getElementById('cookie-settings-trigger')?.addEventListener('click', () => openModal('cookie-modal'));
+document.getElementById('cookie-modal-close')?.addEventListener('click', () => closeModal('cookie-modal'));
+document.querySelector('.cookie-modal-backdrop')?.addEventListener('click', (e) => { if (e.target.classList.contains('cookie-modal-backdrop')) closeModal('cookie-modal'); });
+document.querySelector('.cookie-accept')?.addEventListener('click', () => { localStorage.setItem('cookie-consent', JSON.stringify({essential:true,marketing:true,analytics:true})); cookieBanner?.classList.add('hidden'); closeModal('cookie-modal'); });
+document.querySelector('.cookie-reject')?.addEventListener('click', () => { localStorage.setItem('cookie-consent', JSON.stringify({essential:true,marketing:false,analytics:false})); cookieBanner?.classList.add('hidden'); closeModal('cookie-modal'); });
+document.querySelector('.cookie-manage')?.addEventListener('click', () => openModal('cookie-modal'));
+document.getElementById('cookie-save')?.addEventListener('click', () => {
+  const marketing = document.getElementById('cookie-marketing')?.checked ?? false;
+  const analytics = document.getElementById('cookie-analytics')?.checked ?? false;
+  localStorage.setItem('cookie-consent', JSON.stringify({essential:true,marketing,analytics}));
+  cookieBanner?.classList.add('hidden');
+  closeModal('cookie-modal');
 });
 
+// ============================================
+// LEGAL MODALS
+// ============================================
+const legalFragments = {
+  terms: { en: 'assets/legal/terms.en.md', fr: 'assets/legal/terms.fr.md', ar: 'assets/legal/terms.ar.md' },
+  privacy: { en: 'assets/legal/privacy.en.md', fr: 'assets/legal/privacy.fr.md', ar: 'assets/legal/privacy.ar.md' }
+};
+document.getElementById('privacy-close')?.addEventListener('click', () => closeModal('privacy-modal'));
+document.getElementById('terms-close')?.addEventListener('click', () => closeModal('terms-modal'));
+document.querySelectorAll('[class*="modal-backdrop"]').forEach(backdrop => {
+  backdrop.addEventListener('click', () => {
+    closeModal('terms-modal');
+    closeModal('privacy-modal');
+    closeModal('auth-modal');
+    closeModal('signup-modal');
+    closeModal('profile-modal');
+    closeModal('cookie-modal');
+  });
+});
+function loadLegal(kind) {
+  const url = legalFragments[kind]?.[currentLang];
+  if (!url) return;
+  fetch(url).then(r => {
+    if (!r.ok) throw new Error('Failed to load legal text');
+    return r.text();
+  }).then(html => {
+    const body = document.getElementById(kind === 'terms' ? 'terms-body' : 'privacy-body');
+    if (body) body.innerHTML = html;
+  }).catch(err => {
+    const body = document.getElementById(kind === 'terms' ? 'terms-body' : 'privacy-body');
+    if (body) body.textContent = 'Legal text is unavailable right now.';
+  });
+}
+document.querySelector('a[href="#privacy"]')?.addEventListener('click', (e) => { e.preventDefault(); openModal('privacy-modal'); loadLegal('privacy'); });
+document.querySelector('a[href="#terms"]')?.addEventListener('click', (e) => { e.preventDefault(); openModal('terms-modal'); loadLegal('terms'); });
+
+// ============================================
+// SERVICE CARDS EXPAND/COLLAPSE (from original)
+// ============================================
+document.querySelectorAll('.service-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const card = btn.closest('.service-card');
+    if (!card) return;
+    const detail = card.querySelector('.service-detail');
+    const expanding = !card.classList.contains('expanded');
+    card.classList.toggle('expanded', expanding);
+    detail?.classList.toggle('hidden', !expanding);
+    btn.textContent = expanding ? (t[currentLang]['services.showLess'] || 'Show less') : (t[currentLang]['services.readMore'] || 'Learn more');
+  });
+});
+
+// ============================================
+// CONTACT FORM
+// ============================================
+document.getElementById('contact-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  document.getElementById('contact-form').classList.add('hidden');
+  document.getElementById('form-success')?.classList.remove('hidden');
+});
+
+// ============================================
+// CAPTCHA
+// ============================================
 let captchaAnswer = 0;
 let captchaAnswerModal = 0;
 const captchaBox = document.getElementById('captcha-q');
@@ -143,6 +604,9 @@ modalRefreshBtn?.addEventListener('click', refreshModal);
 refreshModal();
 refreshInline();
 
+// ============================================
+// AUTH MODALS
+// ============================================
 const authModal = document.getElementById('auth-modal');
 const signupModal = document.getElementById('signup-modal');
 document.getElementById('open-auth')?.addEventListener('click', (e) => { e.preventDefault(); openModal('auth-modal'); });
@@ -152,7 +616,8 @@ authModal?.addEventListener('click', (e) => { if (e.target === authModal) closeM
 document.getElementById('signup-close')?.addEventListener('click', () => closeModal('signup-modal'));
 signupModal?.addEventListener('click', (e) => { if (e.target === signupModal) closeModal('signup-modal'); });
 
-document.getElementById('signup-form').addEventListener('submit', (e) => {
+// Signup form (page)
+document.getElementById('signup-form')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const form = e.target;
   const pwd = form.password.value || '';
@@ -176,6 +641,7 @@ document.getElementById('signup-form').addEventListener('submit', (e) => {
     .catch(err => alert(err.message));
 });
 
+// Signup form (modal)
 document.getElementById('signup-form-modal')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const form = e.target;
@@ -198,6 +664,7 @@ document.getElementById('signup-form-modal')?.addEventListener('submit', (e) => 
     .catch(err => alert(err.message));
 });
 
+// Login form
 document.getElementById('login-form')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const form = e.target;
@@ -215,11 +682,15 @@ document.getElementById('login-form')?.addEventListener('submit', (e) => {
     .catch(err => alert(err.message));
 });
 
+// Logout
 document.getElementById('logout-btn')?.addEventListener('click', () => {
   fetch(`${API}/api/logout`, { method: 'POST', credentials: 'include' })
     .then(() => { window.location.href = '/'; });
 });
 
+// ============================================
+// SESSION & NAV SYNC
+// ============================================
 function initSession() {
   document.documentElement.classList.add('auth-checking');
   fetch(`${API}/api/session`, { credentials: 'include' })
@@ -272,7 +743,7 @@ function syncLandingNav(user) {
     }
   });
 
-const profileSettingsLink = document.getElementById('profile-settings-link');
+  const profileSettingsLink = document.getElementById('profile-settings-link');
   const profileModal = document.getElementById('profile-modal');
   const profileModalClose = document.getElementById('profile-modal-close');
   const profileModalStatus = document.getElementById('profile-modal-status');
@@ -382,74 +853,20 @@ const profileSettingsLink = document.getElementById('profile-settings-link');
   });
 }
 
-const cookieBanner = document.getElementById('cookie-banner');
-const consent = localStorage.getItem('cookie-consent');
-if (!consent) cookieBanner?.classList.remove('hidden');
-document.getElementById('cookie-settings-trigger')?.addEventListener('click', () => openModal('cookie-modal'));
-document.getElementById('cookie-modal-close')?.addEventListener('click', () => closeModal('cookie-modal'));
-document.querySelector('.cookie-modal-backdrop')?.addEventListener('click', (e) => { if (e.target.classList.contains('cookie-modal-backdrop')) closeModal('cookie-modal'); });
-document.querySelector('.cookie-accept')?.addEventListener('click', () => { localStorage.setItem('cookie-consent', JSON.stringify({essential:true,marketing:true,analytics:true})); cookieBanner?.classList.add('hidden'); closeModal('cookie-modal'); });
-document.querySelector('.cookie-reject')?.addEventListener('click', () => { localStorage.setItem('cookie-consent', JSON.stringify({essential:true,marketing:false,analytics:false})); cookieBanner?.classList.add('hidden'); closeModal('cookie-modal'); });
-document.querySelector('.cookie-manage')?.addEventListener('click', () => openModal('cookie-modal'));
-document.getElementById('cookie-save')?.addEventListener('click', () => {
-  const marketing = document.getElementById('cookie-marketing')?.checked ?? false;
-  const analytics = document.getElementById('cookie-analytics')?.checked ?? false;
-  localStorage.setItem('cookie-consent', JSON.stringify({essential:true,marketing,analytics}));
-  cookieBanner?.classList.add('hidden');
-  closeModal('cookie-modal');
-});
-
-const legalFragments = {
-  terms: { en: 'assets/legal/terms.en.md', fr: 'assets/legal/terms.fr.md', ar: 'assets/legal/terms.ar.md' },
-  privacy: { en: 'assets/legal/privacy.en.md', fr: 'assets/legal/privacy.fr.md', ar: 'assets/legal/privacy.ar.md' }
-};
-document.getElementById('privacy-close')?.addEventListener('click', () => closeModal('privacy-modal'));
-document.getElementById('terms-close')?.addEventListener('click', () => closeModal('terms-modal'));
-document.querySelectorAll('[class*="modal-backdrop"]').forEach(backdrop => {
-  backdrop.addEventListener('click', () => {
-    closeModal('terms-modal');
-    closeModal('privacy-modal');
-    closeModal('auth-modal');
-    closeModal('signup-modal');
-    closeModal('profile-modal');
-    closeModal('cookie-modal');
-  });
-});
-function loadLegal(kind) {
-  const url = legalFragments[kind]?.[currentLang];
-  if (!url) return;
-  fetch(url).then(r => {
-    if (!r.ok) throw new Error('Failed to load legal text');
-    return r.text();
-  }).then(html => {
-    const body = document.getElementById(kind === 'terms' ? 'terms-body' : 'privacy-body');
-    if (body) body.innerHTML = html;
-  }).catch(err => {
-    const body = document.getElementById(kind === 'terms' ? 'terms-body' : 'privacy-body');
-    if (body) body.textContent = 'Legal text is unavailable right now.';
-  });
-}
-document.querySelector('a[href="#privacy"]')?.addEventListener('click', (e) => { e.preventDefault(); openModal('privacy-modal'); loadLegal('privacy'); });
-document.querySelector('a[href="#terms"]')?.addEventListener('click', (e) => { e.preventDefault(); openModal('terms-modal'); loadLegal('terms'); });
-
-document.querySelectorAll('.service-toggle').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const card = btn.closest('.service-card');
-    if (!card) return;
-    const detail = card.querySelector('.service-detail');
-    const expanding = !card.classList.contains('expanded');
-    card.classList.toggle('expanded', expanding);
-    detail?.classList.toggle('hidden', !expanding);
-    btn.textContent = expanding ? (t[currentLang]['services.showLess'] || 'Show less') : (t[currentLang]['services.readMore'] || 'Learn more');
-  });
-});
-
-initSession();
-
+// ============================================
+// AI CHAT MODAL (triggered by Consult AI button in navbar)
+// ============================================
 const aiModal = document.getElementById('ai-chat-modal');
 const aiMessages = document.getElementById('ai-chat-messages');
 const aiForm = document.getElementById('ai-chat-form');
 const aiInput = document.getElementById('ai-chat-input');
+
+// Original AI chat trigger button
+document.getElementById('open-ai-chat')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  aiModal?.classList.remove('hidden');
+  aiInput?.focus();
+});
 
 function appendAiBubble(text, kind) {
   if (!aiMessages) return;
@@ -470,11 +887,6 @@ function cleanEmpty() {
   });
 }
 
-document.getElementById('open-ai-chat')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  aiModal?.classList.remove('hidden');
-  aiInput?.focus();
-});
 document.getElementById('ai-chat-close')?.addEventListener('click', () => aiModal?.classList.add('hidden'));
 document.querySelector('.ai-chat-backdrop')?.addEventListener('click', () => aiModal?.classList.add('hidden'));
 
@@ -498,3 +910,31 @@ aiForm?.addEventListener('submit', (e) => {
     })
     .catch(() => appendAiBubble('Something went wrong.', 'ai'));
 });
+
+// ============================================
+// CART ICON (click handler - opens cart modal)
+// ============================================
+document.getElementById('cartIcon')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  openCartModal();
+});
+
+document.getElementById('cart-modal-close')?.addEventListener('click', () => closeCartModal());
+document.querySelector('#cart-modal .modal-backdrop')?.addEventListener('click', () => closeCartModal());
+document.getElementById('cart-delete-selected')?.addEventListener('click', deleteSelectedItems);
+document.getElementById('cart-checkout')?.addEventListener('click', checkout);
+
+// ============================================
+// INIT
+// ============================================
+initSession();
+
+// Set current year in footer
+const yearEl = document.getElementById('current-year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+// Restore saved language/theme
+const savedLang = localStorage.getItem('lang');
+if (savedLang) { setLanguage(savedLang); langToggle.textContent = document.querySelector(`.lang-option[data-lang="${savedLang}"]`)?.textContent?.trim() || 'English'; }
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); document.getElementById('theme-toggle').textContent = savedTheme === 'dark' ? '🌙' : '☀️'; }

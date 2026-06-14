@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Details | Nebulous</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <meta name="description" content="Nebulous Service Details">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=Ubuntu:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20260614v5">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20260614v5">
+  <style>
+    .service-detail-page {
+      padding: 180px 0 60px;
+      min-height: 100vh;
+    }
+    .service-detail-header {
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto 48px;
+      position: relative;
+    }
+    .service-detail-header h1 {
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .service-detail-header .coin-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: var(--accent);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    @media (max-width: 640px) {
+      .service-detail-header .coin-badge {
+        position: static;
+        display: inline-flex;
+        margin-bottom: 16px;
+      }
+    }
+    .service-detail-header .desc {
+      font-size: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .service-detail-content {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+    }
+    .detail-section {
+      margin-bottom: 32px;
+    }
+    .detail-section:last-child { margin-bottom: 0; }
+    .detail-section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-section p { color: var(--muted); line-height: 1.75; }
+    .detail-section ul { padding-left: 20px; color: var(--muted); line-height: 1.8; }
+    .detail-section li { margin-bottom: 8px; }
+    .cta-bar {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .cta-bar .btn { 
+      padding: 14px 32px; 
+      font-size: 15px;
+      min-width: 180px;
+    }
+    .btn-add-cart {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .btn-add-cart:hover { background: var(--accent-2); border-color: var(--accent-2); transform: translateY(-1px); }
+    .btn-contact {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-contact:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1f2937;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      z-index: 1000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .toast.success { background: #16a34a; }
+
+    @media (max-width: 640px) {
+      .service-detail-content { padding: 24px; }
+      .cta-bar { flex-direction: column; }
+      .service-detail-page { padding-top: 140px; }
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="container nav-container">
+    <a href="index.html" class="logo">
+      <img src="assets/img/logo.png" alt="Nebulous" class="logo-mark">
+      <span class="logo-text">Nebulous</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html#services" class="nav-link" data-i18n="nav.services">Services</a>
+      <a href="index.html#about" class="nav-link" data-i18n="nav.about">About</a>
+      <a href="index.html#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
+      <div class="lang-selector" data-component="LanguageSelector">
+        <button id="lang-toggle" class="lang-btn" aria-label="Switch language">English</button>
+        <ul class="lang-menu" data-state="closed">
+          <li><button data-lang="en" class="lang-option">🇬🇧 English</button></li>
+          <li><button data-lang="fr" class="lang-option">🇫🇷 Français</button></li>
+          <li><button data-lang="ar" class="lang-option">🇩🇿 العربية</button></li>
+        </ul>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">☀️</button>
+
+      <!-- AI Chat Trigger (Consult AI) - Original Design -->
+      <button id="open-ai-chat" class="ai-chat-trigger" aria-label="Consult AI">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 1 1 0 2h-1v1a2 2 0 1 1-4 0v-1H9v1a2 2 0 1 1-4 0v-1H4a1 1 0 1 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2z"/>
+        </svg>
+        <span class="ai-chat-label">Consult AI</span>
+      </button>
+
+      <!-- Cart Icon -->
+      <div class="icon-wrapper cart-icon-wrapper" id="cartIcon">
+        <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"/>
+          <circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+        </svg>
+        <span class="cart-badge">0</span>
+      </div>
+
+      <!-- Logged-out: Sign In (green user icon) / Sign Up (blue) -->
+      <div id="nav-auth-guest" class="nav-auth-group">
+        <button id="open-auth" class="btn btn-signin auth-cta" type="button" aria-label="Sign In">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
+        <button id="open-signup" class="btn btn-primary auth-cta" type="button">Sign Up</button>
+      </div>
+
+      <!-- Logged-in (hidden initially) -->
+      <div id="nav-auth-user" class="nav-auth-group hidden">
+        <span id="header-balance" class="user-balance">💰 0 DZD</span>
+        <a id="admin-dashboard-link" class="btn btn-ghost admin-dashboard-link hidden" href="/admin.html">Dashboard</a>
+        <div class="profile-wrap">
+          <button id="profile-btn" class="btn btn-ghost profile-btn" type="button">
+            <img id="profile-avatar-preview" src="assets/img/logo.png" alt="Avatar" class="profile-avatar">
+            <span id="profile-username-preview" class="profile-username-preview">User</span>
+            <span class="profile-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="profile-menu" class="profile-menu hidden">
+            <a id="profile-settings-link" class="profile-menu-item" href="#settings">Profile Settings</a>
+            <button id="logout-btn" class="profile-menu-item" type="button">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="mobile-menu-toggle" aria-label="Toggle menu">☰</button>
+  </div>
+</nav>
+
+  <main class="service-detail-page">
+    <div class="container">
+      <div class="service-detail-header" id="serviceHeader">
+        <!-- Filled by JS -->
+      </div>
+      <div class="service-detail-content" id="serviceContent">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Pricing Section - Exact copy from index.html -->
+  <section id="pricing" class="pricing">
+    <div class="container">
+      <h2 class="section-title anim-in" data-i18n="tiers.title">Subscription Plans</h2>
+      <p class="section-description anim-in" data-i18n="tiers.desc">Choose the plan that fits your needs. Save 20% with annual billing.</p>
+      <div class="pricing-section" id="pricingSection">
+        <div class="toggle-row">
+          <span class="toggle-label active" id="monthlyLabel">Monthly</span>
+          <label class="toggle" aria-label="Billing cycle">
+            <input type="checkbox" id="billingToggle">
+            <span class="track"></span>
+            <span class="thumb"></span>
+          </label>
+          <span class="toggle-label" id="annualLabel">Annual <span class="save-badge">Save 20%</span></span>
+        </div>
+        <div class="tiers-grid" id="tiersGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-links">
+            <a href="index.html#privacy" data-i18n="footer.privacy">Privacy Policy</a>
+            <a href="index.html#terms" data-i18n="footer.terms">Terms of Service</a>
+            <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
+            <a href="index.html#signup" data-i18n="nav.getStarted">Get Started</a>
+          </div>
+          <p class="footer-bottom">© <span id="current-year"></span> Nebulous</p>
+        </div>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook" class="social-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></a>
+          <a href="#" aria-label="X" class="social-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="#" aria-label="LinkedIn" class="social-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="#" aria-label="GitHub" class="social-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+        </div>
+      </div>
+      <button id="cookie-settings-trigger" class="footer-settings" data-i18n="footer.cookieSettings">Cookie Settings</button>
+    </div>
+  </footer>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="modal hidden" aria-modal="true" role="dialog">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog cart-dialog">
+      <div class="modal-header">
+        <h3>Shopping Cart</h3>
+        <button id="cart-modal-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="cart-body">
+        <div id="cart-empty" class="cart-empty hidden">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 16px; color: var(--muted);">
+            <circle cx="9" cy="21" r="1"/>
+            <circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+          <p>Your cart is empty</p>
+          <span class="cart-empty-hint">Add services to get started</span>
+        </div>
+        <div id="cart-items" class="cart-items hidden"></div>
+        <div id="cart-footer" class="cart-footer hidden">
+          <div class="cart-total">
+            <span>Total</span>
+            <span id="cart-total-price">0 DZD</span>
+          </div>
+          <div class="cart-actions">
+            <button id="cart-delete-selected" class="btn btn-delete-selected" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              Delete Selected
+            </button>
+            <button id="cart-checkout" class="btn btn-checkout" disabled>Checkout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie Banner -->
+  <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-modal="true">
+    <div class="cookie-inner">
+      <p class="cookie-text" data-i18n="cookie.text">We use cookies to improve your experience. By continuing, you accept our <a href="#privacy">Privacy Policy</a>.</p>
+      <div class="cookie-actions">
+        <button class="cookie-btn cookie-reject" data-i18n="cookie.reject">Reject All</button>
+        <button class="cookie-btn cookie-manage" data-i18n="cookie.manage">Manage Preferences</button>
+        <button class="cookie-btn cookie-accept" data-i18n="cookie.accept">Accept All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie Modal -->
+  <div id="cookie-modal" class="cookie-modal hidden" aria-modal="true" role="dialog">
+    <div class="cookie-modal-backdrop"></div>
+    <div class="cookie-modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="cookie.title">Cookie Preferences</h3>
+        <button id="cookie-modal-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="cookie-groups">
+        <label class="cookie-item">
+          <input type="checkbox" disabled checked>
+          <span data-i18n="cookie.essential">Essential</span>
+        </label>
+        <label class="cookie-item">
+          <input type="checkbox" id="cookie-marketing">
+          <span data-i18n="cookie.marketing">Marketing</span>
+        </label>
+        <label class="cookie-item">
+          <input type="checkbox" id="cookie-analytics">
+          <span data-i18n="cookie.analytics">Analytics</span>
+        </label>
+      </div>
+      <button class="submit-button" id="cookie-save" data-i18n="cookie.save">Save preferences</button>
+    </div>
+  </div>
+
+  <!-- Terms Modal -->
+  <div id="terms-modal" class="terms-modal hidden" aria-modal="true" role="dialog">
+    <div class="cookie-modal-backdrop"></div>
+    <div class="terms-modal-dialog">
+      <div class="modal-header">
+        <h3 id="terms-title" data-i18n="footer.terms">Terms of Service</h3>
+        <button id="terms-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="terms-body" class="terms-body" data-i18n="terms.placeholder">
+        Placeholder terms and conditions text goes here. Replace with your full legal text.
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Chat Modal -->
+  <div id="ai-chat-modal" class="ai-chat-modal hidden" aria-modal="true" role="dialog">
+    <div class="ai-chat-backdrop"></div>
+    <div class="ai-chat-dialog">
+      <div class="ai-chat-header">
+        <div>
+          <div class="ai-chat-title">Nebulous AI Assistant</div>
+          <div class="ai-chat-subtitle" data-i18n="ai.subtitle">Ask anything about our services.</div>
+        </div>
+        <button id="ai-chat-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="ai-chat-messages" class="ai-chat-messages"></div>
+      <form id="ai-chat-form" class="ai-chat-input-row">
+        <input type="text" id="ai-chat-input" class="ai-chat-input" autocomplete="off" placeholder="Type your question..." required />
+        <button type="submit" class="btn btn-primary ai-chat-send" data-i18n="ai.ask">Ask</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Privacy Modal -->
+  <div id="privacy-modal" class="terms-modal hidden" aria-modal="true" role="dialog">
+    <div class="cookie-modal-backdrop"></div>
+    <div class="terms-modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="footer.privacy">Privacy Policy</h3>
+        <button id="privacy-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="privacy-body" class="terms-body" data-i18n="privacy.placeholder">
+        Placeholder privacy policy text goes here. Replace with your full legal text.
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login) -->
+  <div id="auth-modal" class="modal hidden" aria-modal="true" role="dialog">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="auth.login">Log in</h3>
+        <button id="auth-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="login-form" class="contact-form">
+        <input type="text" name="username" placeholder="Username or email" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit" class="submit-button" data-i18n="auth.submit">Log in</button>
+      </form>
+      <p class="divider"><span data-i18n="auth.social">Or continue with</span></p>
+      <div class="social-row">
+        <button aria-label="Google" class="social-round" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+        </button>
+        <button aria-label="X" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></button>
+        <button aria-label="Facebook" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signup-modal" class="modal hidden" aria-modal="true" role="dialog">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="signup.title">Create your account</h3>
+        <button id="signup-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="signup-form-modal" class="contact-form">
+        <div class="form-row">
+          <input type="text" name="fullname" placeholder="Full name" required>
+          <input type="text" name="username" placeholder="Username" required>
+        </div>
+        <input type="email" name="email" placeholder="Email address" required>
+        <div class="form-row">
+          <input type="password" name="password" placeholder="Password" required>
+          <input type="password" name="confirm" placeholder="Re-type password" required>
+        </div>
+        <div class="captcha">
+          <div class="captcha-box">
+            <span id="captcha-q-modal"></span>
+            <input type="text" name="captcha" placeholder="Answer" required>
+            <button type="button" class="captcha-refresh" data-target="captcha-q-modal" aria-label="Refresh captcha">↻</button>
+          </div>
+          <p class="form-hint" data-i18n="signup.captchaHint">Type the result of the sum above.</p>
+        </div>
+        <button type="submit" class="submit-button" data-i18n="signup.submit">Sign up</button>
+      </form>
+      <p class="divider"><span data-i18n="auth.social">Or continue with</span></p>
+      <div class="social-row">
+        <button aria-label="Google" class="social-round" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+        </button>
+        <button aria-label="X" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></button>
+        <button aria-label="Facebook" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="modal hidden" aria-modal="true" role="dialog">
+    <div class="modal-overlay"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Profile Settings</h3>
+        <button id="profile-modal-close" class="btn btn-ghost" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-tabs">
+          <button class="tab active" data-tab="tab-personal">👤 Personal</button>
+          <button class="tab" data-tab="tab-security">🔒 Security</button>
+          <button class="tab" data-tab="tab-preferences">🌍 Preferences</button>
+          <button class="tab" data-tab="tab-notifications">🔔 Notifications</button>
+          <button class="tab" data-tab="tab-developer">⚡ Developer</button>
+        </div>
+        <div id="tab-personal" class="tab-content">
+          <div class="avatar-upload">
+            <img id="modal-avatar-preview" src="assets/img/logo.png" alt="Avatar preview" class="avatar-preview">
+            <div class="avatar-actions">
+              <button id="modal-avatar-btn" class="btn btn-primary" type="button">Upload New</button>
+              <button id="modal-avatar-remove" class="btn btn-ghost" type="button">Remove</button>
+            </div>
+            <input id="modal-avatar-input" type="file" accept="image/*" style="display:none;">
+          </div>
+          <div class="settings-row">
+            <label for="profile-fullname">Full Name</label>
+            <input id="profile-fullname" type="text" placeholder="Full name" value="">
+          </div>
+          <div class="settings-row">
+            <label for="profile-username">Username</label>
+            <input id="profile-username" type="text" placeholder="Username" value="">
+            <small class="admin-muted">Changeable username</small>
+          </div>
+          <div class="settings-row">
+            <label for="profile-email">Email Address</label>
+            <input id="profile-email" type="email" placeholder="Email" value="">
+          </div>
+          <div class="settings-row">
+            <label for="profile-phone">Phone Number</label>
+            <input id="profile-phone" type="tel" placeholder="+213..." value="">
+          </div>
+          <div class="settings-row">
+            <label for="profile-bio">Bio</label>
+            <textarea id="profile-bio" maxlength="150" placeholder="Short description..."></textarea>
+          </div>
+        </div>
+        <div id="tab-security" class="tab-content hidden">
+          <div class="settings-row">
+            <label>Two-Factor Authentication</label>
+            <label class="switch">
+              <input id="profile-2fa" type="checkbox">
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Enable 2FA (SMS or Authenticator)</small>
+          </div>
+          <div class="settings-row">
+            <label for="profile-current-password">Current Password</label>
+            <input id="profile-current-password" type="password" placeholder="Current password">
+          </div>
+          <div class="settings-row">
+            <label for="profile-new-password">New Password</label>
+            <input id="profile-new-password" type="password" placeholder="New password">
+          </div>
+          <div class="settings-row">
+            <label for="profile-confirm-password">Confirm New Password</label>
+            <input id="profile-confirm-password" type="password" placeholder="Confirm new password">
+          </div>
+          <div class="settings-row">
+            <label>Active Sessions</label>
+            <ul class="session-list" id="active-sessions">
+              <li id="active-sessions-fallback">No active sessions found.</li>
+            </ul>
+            <button id="logout-other-devices" class="btn btn-danger" type="button">Log out of all other devices</button>
+          </div>
+        </div>
+        <div id="tab-preferences" class="tab-content hidden">
+          <div class="settings-row">
+            <label for="profile-theme">Theme</label>
+            <select id="profile-theme">
+              <option value="light">Light Mode</option>
+              <option value="dark">Dark Mode</option>
+              <option value="system">System Default</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="profile-language">Language</label>
+            <select id="profile-language">
+              <option value="en">English</option>
+              <option value="fr">French</option>
+              <option value="ar">Arabic</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="profile-currency">Currency Display</label>
+            <select id="profile-currency">
+              <option value="DZD">DZD</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="profile-timezone">Timezone</label>
+            <select id="profile-timezone">
+              <option value="Africa/Algiers">Africa/Algiers</option>
+              <option value="UTC">UTC</option>
+              <option value="Europe/Paris">Europe/Paris</option>
+            </select>
+          </div>
+        </div>
+        <div id="tab-notifications" class="tab-content hidden">
+          <div class="settings-row">
+            <label>Email Notifications</label>
+            <label class="switch">
+              <input id="notif-email" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Weekly summaries</small>
+          </div>
+          <div class="settings-row">
+            <label class="switch">
+              <input id="notif-users" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">New user registrations</small>
+          </div>
+          <div class="settings-row">
+            <label class="switch">
+              <input id="notif-security" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+            <small class="admin-muted">Security alerts</small>
+          </div>
+        </div>
+        <div id="tab-developer" class="tab-content hidden">
+          <div class="settings-row">
+            <label for="profile-api-key">API Key</label>
+            <input id="profile-api-key" type="text" placeholder="Your API key" readonly>
+            <button id="profile-api-generate" class="btn btn-primary" type="button">Generate New</button>
+          </div>
+          <div class="settings-row">
+            <label>Connected Accounts</label>
+            <div class="connected-accounts">
+              <button id="profile-connect-google" class="btn btn-ghost" type="button">Connect Google</button>
+              <button id="profile-connect-github" class="btn btn-ghost" type="button">Connect GitHub</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Service data (must match index.html / main.js)
+    const services = [
+      { 
+        id: 'bug-pred', 
+        name: 'Bug Prediction', 
+        desc: 'Leverage advanced machine learning to analyze your codebase and predict potential vulnerabilities, edge cases, and runtime errors before they reach production.', 
+        price: 0.25, 
+        currency: 'Coins',
+        icon: '🔮',
+        longDesc: 'Leverage advanced machine learning to analyze your codebase and predict potential vulnerabilities, edge cases, and runtime errors before they reach production. Save hours of debugging by catching failures early in the development lifecycle.',
+        features: ['ML-powered vulnerability detection', 'Edge case & runtime error prediction', 'Early failure detection in dev lifecycle', 'Integration with CI/CD pipelines', 'Risk scoring for PRs', 'Historical pattern analysis']
+      },
+      { 
+        id: 'doc-gen', 
+        name: 'Doc Generator', 
+        desc: 'Automate the tedious task of documentation. This service scans your source code, functions, and API endpoints to instantly generate clean, comprehensive, and standardized README files and technical API documentation.', 
+        price: 0.15, 
+        currency: 'Coins',
+        icon: '📝',
+        longDesc: 'Automate the tedious task of documentation. This service scans your source code, functions, and API endpoints to instantly generate clean, comprehensive, and standardized README files and technical API documentation.',
+        features: ['Auto README generation', 'API endpoint documentation', 'Function & class docs', 'OpenAPI/Swagger export', 'Multi-format output (MD, HTML, PDF)', 'CI/CD sync for live docs']
+      },
+      { 
+        id: 'code-review', 
+        name: 'AI Code Review', 
+        desc: 'Accelerate your pull request workflow. Our AI analyzes PR diffs, enforces clean code standards, flags security anti-patterns, and suggests syntax optimizations to keep your repository healthy and efficient.', 
+        price: 0.20, 
+        currency: 'Coins',
+        icon: '🤖',
+        longDesc: 'Accelerate your pull request workflow. Our AI analyzes PR diffs, enforces clean code standards, flags security anti-patterns, and suggests syntax optimizations to keep your repository healthy and efficient.',
+        features: ['PR diff analysis', 'Clean code standards enforcement', 'Security anti-pattern detection', 'Syntax optimization suggestions', 'Repo health scoring', 'GitHub/GitLab/Bitbucket integration']
+      },
+      { 
+        id: 'meeting', 
+        name: 'Meeting Summarizer', 
+        desc: 'Transform raw meeting transcripts into actionable intelligence. Automatically extract concise summaries, key discussion points, clear milestones, and assigned action items with deadlines so your team stays aligned.', 
+        price: 0.18, 
+        currency: 'Coins',
+        icon: '🎙️',
+        longDesc: 'Transform raw meeting transcripts into actionable intelligence. Automatically extract concise summaries, key discussion points, clear milestones, and assigned action items with deadlines so your team stays aligned.',
+        features: ['Real-time transcription', 'Concise summary generation', 'Key discussion point extraction', 'Milestone tracking', 'Action items with assignees & deadlines', 'Calendar & PM tool integration (Jira, Linear, etc.)']
+      },
+      { 
+        id: 'sql', 
+        name: 'SQL Optimizer', 
+        desc: 'Eliminate database bottlenecks. Input your slow, complex, or inefficient SQL queries, and our optimization engine will rewrite them to maximize throughput, minimize resource execution cost, and fix missing indexing issues.', 
+        price: 0.30, 
+        currency: 'Coins',
+        icon: '⚡',
+        longDesc: 'Eliminate database bottlenecks. Input your slow, complex, or inefficient SQL queries, and our optimization engine will rewrite them to maximize throughput, minimize resource execution cost, and fix missing indexing issues.',
+        features: ['Query analysis & rewrite', 'Index recommendations', 'Execution plan visualization', 'Performance regression detection', 'Multi-database support (PostgreSQL, MySQL, SQL Server)', 'Automated optimization in CI']
+      },
+      { 
+        id: 'legacy', 
+        name: 'Legacy Migration', 
+        desc: 'Modernize your tech stack effortlessly. Safely translate outdated, deprecated legacy code structures into modern, highly efficient frameworks while maintaining perfect business logic parity and structural integrity.', 
+        price: 0.50, 
+        currency: 'Coins',
+        icon: '🔄',
+        longDesc: 'Modernize your tech stack effortlessly. Safely translate outdated, deprecated legacy code structures into modern, highly efficient frameworks while maintaining perfect business logic parity and structural integrity.',
+        features: ['Framework upgrades (e.g., AngularJS → Angular, Spring → Spring Boot)', 'Language migration (e.g., Java → Kotlin, Python 2 → 3)', 'Dependency modernization', 'Automated test generation for behavioral equivalence', 'Incremental migration support', 'Architecture refactoring']
+      },
+      { 
+        id: 'doc-intel', 
+        name: 'Document Intelligence', 
+        desc: 'Supercharge your data extraction workflow. Upload financial documents, contracts, or invoices to instantly parse, extract, and categorize vital fields, structured data, and metadata into your backend.', 
+        price: 0.40, 
+        currency: 'Coins',
+        icon: '📄',
+        longDesc: 'Supercharge your data extraction workflow. Upload financial documents, contracts, or invoices to instantly parse, extract, and categorize vital fields, structured data, and metadata into your backend.',
+        features: ['Invoice/receipt extraction', 'Contract analysis & clause detection', 'Form processing', 'Custom model training for your doc types', 'Validation & approval workflows', 'ERP/accounting system integration']
+      }
+    ];
+
+    // Subscription Tiers Data - matching index.html
+    const tiers = [
+      { name: 'Basic', monthly: 500, annual: 4800, features: ['10 credits / month', 'All AI services', 'Email support'], colorClass: 'tier-0' },
+      { name: 'Pro', monthly: 1200, annual: 11520, features: ['30 credits / month', 'Priority support', 'API access'], colorClass: 'tier-1' },
+      { name: 'Business', monthly: 2000, annual: 19200, features: ['Unlimited credits', '5 team members', 'Analytics dashboard'], colorClass: 'tier-2' },
+      { name: 'Enterprise', monthly: 3000, annual: 28800, features: ['Unlimited everything', 'On-premise option', 'Dedicated AI agent'], colorClass: 'tier-3' }
+    ];
+
+    // Toast notification
+    function showToast(message, isSuccess = true) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast show' + (isSuccess ? ' success' : '');
+      setTimeout(() => { toast.classList.remove('show'); }, 3000);
+    }
+
+    // Render service details
+    function renderService() {
+      const header = document.getElementById('serviceHeader');
+      const content = document.getElementById('serviceContent');
+      
+      // Get service ID from URL
+      const params = new URLSearchParams(window.location.search);
+      const serviceId = params.get('id');
+      const service = services.find(s => s.id === serviceId);
+
+      if (!service) {
+        header.innerHTML = '<h1>Service Not Found</h1><p class="desc">The requested service does not exist.</p>';
+        content.innerHTML = '';
+        return;
+      }
+
+      // Make service available globally for cart
+      window.currentService = service;
+
+      // Header with coin badge at top right
+      header.innerHTML = `
+        <div class="coin-badge">${service.price.toFixed(2)} 🪙 ${service.currency} / use</div>
+        <div class="service-icon" style="width: 64px; height: 64px; font-size: 32px; margin: 0 auto 16px;">${service.icon}</div>
+        <h1>${service.name}</h1>
+        <p class="desc">${service.desc}</p>
+      `;
+
+      // Content
+      content.innerHTML = `
+        <div class="detail-section">
+          <h2>Overview</h2>
+          <p>${service.longDesc}</p>
+        </div>
+        <div class="detail-section">
+          <h2>Key Features</h2>
+          <ul>
+            ${service.features.map(f => `<li>${f}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="detail-section">
+          <h2>What's Included</h2>
+          <ul>
+            <li>Initial setup & configuration</li>
+            <li>Team onboarding & training</li>
+            <li>Ongoing support & maintenance</li>
+            <li>Monthly usage reports</li>
+            <li>Priority feature requests</li>
+          </ul>
+        </div>
+        <div class="cta-bar">
+          <button class="btn btn-add-cart" id="addToCartBtn">Add to Cart</button>
+          <a href="index.html#contact" class="btn btn-contact">Contact Sales</a>
+        </div>
+      `;
+    }
+
+    // Render Subscription Tiers - exact copy from index.html
+    function renderTiers(isAnnual) {
+      const grid = document.getElementById('tiersGrid');
+      if (!grid) return;
+      grid.innerHTML = tiers.map(t => {
+        const price = isAnnual ? t.annual : t.monthly;
+        const period = isAnnual ? 'year' : 'month';
+        const originalMonthlyTotal = t.monthly * 12;
+        return `
+          <div class="tier-card ${t.colorClass}">
+            <h3>${t.name}</h3>
+            <div class="tier-price">${price.toLocaleString()} DA/<span>${period}</span></div>
+            ${isAnnual ? `<div class="original-price">${originalMonthlyTotal.toLocaleString()} DA/year</div>` : ''}
+            <ul>${t.features.map(f => `<li>${f}</li>`).join('')}</ul>
+            <button class="subscribe-btn">Subscribe</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Toggle billing cycle
+    const billingToggle = document.getElementById('billingToggle');
+    const monthlyLabel = document.getElementById('monthlyLabel');
+    const annualLabel = document.getElementById('annualLabel');
+
+    function updateToggleUI() {
+      const isAnnual = billingToggle?.checked ?? false;
+      if (monthlyLabel) monthlyLabel.classList.toggle('active', !isAnnual);
+      if (annualLabel) annualLabel.classList.toggle('active', isAnnual);
+      renderTiers(isAnnual);
+    }
+
+    if (billingToggle) {
+      billingToggle.addEventListener('change', updateToggleUI);
+    }
+
+    // Language & Theme (shared with index.html)
+    const t = {
+      en: { 'nav.services':'Services','nav.about':'About','nav.contact':'Contact','nav.getStarted':'Get Started','footer.privacy':'Privacy Policy','footer.terms':'Terms of Service','footer.cookieSettings':'Cookie Settings','tiers.title':'Subscription Plans','tiers.desc':'Choose the plan that fits your needs. Save 20% with annual billing.' },
+      fr: { 'nav.services':'Services','nav.about':'À propos','nav.contact':'Contact','nav.getStarted':'Commencer','footer.privacy':'Politique de confidentialité','footer.terms':'Conditions d\'utilisation','footer.cookieSettings':'Paramètres des cookies','tiers.title':'Plans d\'abonnement','tiers.desc':'Choisissez le plan qui vous convient. Économisez 20% avec la facturation annuelle.' },
+      ar: { 'nav.services':'الخدمات','nav.about':'عن Nebulous','nav.contact':'اتصل بنا','nav.getStarted':'ابدأ الآن','footer.privacy':'سياسة الخصوصية','footer.terms':'شروط الخدمة','footer.cookieSettings':'إعدادات الكوكيز','tiers.title':'خطط الاشتراك','tiers.desc':'اختر الخطة التي تناسبك. وفر 20% مع الفوترة السنوية.' }
+    };
+    let currentLang = 'en';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (t[lang]?.[k]) el.textContent = t[lang][k];
+      });
+      if (lang === 'ar') document.body.style.fontFamily = '"Noto Sans Arabic", Inter, sans-serif';
+    }
+
+    function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+    // Lang selector
+    const langToggle = document.getElementById('lang-toggle');
+    const langMenu = document.querySelector('.lang-menu');
+    langToggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = langMenu.getAttribute('data-state') === 'open';
+      langMenu.setAttribute('data-state', open ? 'closed' : 'open');
+      langToggle.setAttribute('aria-expanded', String(!open));
+    });
+    document.querySelectorAll('.lang-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.getAttribute('data-lang');
+        setLanguage(lang);
+        langToggle.textContent = btn.textContent.trim();
+        langMenu.setAttribute('data-state', 'closed');
+        langToggle.setAttribute('aria-expanded', 'false');
+        localStorage.setItem('lang', lang);
+      });
+    });
+
+    // Theme toggle
+    document.getElementById('theme-toggle')?.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.getElementById('theme-toggle').textContent = next === 'dark' ? '🌙' : '☀️';
+      localStorage.setItem('theme', next);
+    });
+
+    // Mobile menu
+    const mobileToggle = document.querySelector('.mobile-menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    mobileToggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navLinks.classList.toggle('mobile-open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.lang-selector')) document.querySelector('.lang-menu')?.setAttribute('data-state', 'closed');
+      if (!e.target.closest('.nav-container') && navLinks?.classList.contains('mobile-open')) navLinks.classList.remove('mobile-open');
+    });
+
+    // Auth modals (shared)
+    const authModal = document.getElementById('auth-modal');
+    const signupModal = document.getElementById('signup-modal');
+    document.getElementById('open-auth')?.addEventListener('click', (e) => { e.preventDefault(); openModal('auth-modal'); });
+    document.getElementById('open-signup')?.addEventListener('click', (e) => { e.preventDefault(); openModal('signup-modal'); });
+    document.getElementById('auth-close')?.addEventListener('click', () => closeModal('auth-modal'));
+    authModal?.addEventListener('click', (e) => { if (e.target === authModal) closeModal('auth-modal'); });
+    document.getElementById('signup-close')?.addEventListener('click', () => closeModal('signup-modal'));
+    signupModal?.addEventListener('click', (e) => { if (e.target === signupModal) closeModal('signup-modal'); });
+
+    // AI Chat Modal
+    const aiModal = document.getElementById('ai-chat-modal');
+    const aiMessages = document.getElementById('ai-chat-messages');
+    const aiForm = document.getElementById('ai-chat-form');
+    const aiInput = document.getElementById('ai-chat-input');
+
+    // AI Chat Trigger (Consult AI button)
+    document.getElementById('open-ai-chat')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      aiModal?.classList.remove('hidden');
+      aiInput?.focus();
+    });
+
+    function appendAiBubble(text, kind) {
+      if (!aiMessages) return;
+      const safe = typeof text === 'string' ? text.slice(0, 4000) : String(text);
+      const bubble = document.createElement('div');
+      bubble.className = 'ai-chat-bubble ' + kind;
+      bubble.textContent = safe;
+      aiMessages.appendChild(bubble);
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+    }
+
+    document.getElementById('ai-chat-close')?.addEventListener('click', () => aiModal?.classList.add('hidden'));
+    document.querySelector('.ai-chat-backdrop')?.addEventListener('click', () => aiModal?.classList.add('hidden'));
+
+    aiForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = (aiInput?.value || '').trim();
+      if (!text) return;
+      appendAiBubble(text, 'user');
+      aiInput.value = '';
+      if (aiMessages) aiMessages.scrollTop = aiMessages.scrollHeight;
+      fetch('api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          const reply = data?.reply || data?.error || 'No reply.';
+          appendAiBubble(reply, 'ai');
+        })
+        .catch(() => appendAiBubble('Something went wrong.', 'ai'));
+    });
+
+    // Cart icon - handler moved to after main.js loads
+    // document.getElementById('cartIcon')?.addEventListener('click', (e) => {
+    //   e.preventDefault();
+    //   openCartModal();
+    // });
+
+    // Profile modal tabs
+    document.querySelectorAll('.settings-tabs .tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.settings-tabs .tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab)?.classList.remove('hidden');
+      });
+    });
+
+    // Profile modal close
+    document.getElementById('profile-modal-close')?.addEventListener('click', () => closeModal('profile-modal'));
+    document.querySelector('.modal-overlay')?.addEventListener('click', () => closeModal('profile-modal'));
+
+    // Cookie consent
+    const cookieBanner = document.getElementById('cookie-banner');
+    const consent = localStorage.getItem('cookie-consent');
+    if (!consent) cookieBanner?.classList.remove('hidden');
+    document.getElementById('cookie-settings-trigger')?.addEventListener('click', () => openModal('cookie-modal'));
+    document.getElementById('cookie-modal-close')?.addEventListener('click', () => closeModal('cookie-modal'));
+    document.querySelector('.cookie-modal-backdrop')?.addEventListener('click', (e) => { if (e.target.classList.contains('cookie-modal-backdrop')) closeModal('cookie-modal'); });
+    document.querySelector('.cookie-accept')?.addEventListener('click', () => { localStorage.setItem('cookie-consent', JSON.stringify({essential:true,marketing:true,analytics:true})); cookieBanner?.classList.add('hidden'); closeModal('cookie-modal'); });
+    document.querySelector('.cookie-reject')?.addEventListener('click', () => { localStorage.setItem('cookie-consent', JSON.stringify({essential:true,marketing:false,analytics:false})); cookieBanner?.classList.add('hidden'); closeModal('cookie-modal'); });
+    document.querySelector('.cookie-manage')?.addEventListener('click', () => openModal('cookie-modal'));
+    document.getElementById('cookie-save')?.addEventListener('click', () => {
+      const marketing = document.getElementById('cookie-marketing')?.checked ?? false;
+      const analytics = document.getElementById('cookie-analytics')?.checked ?? false;
+      localStorage.setItem('cookie-consent', JSON.stringify({essential:true,marketing,analytics}));
+      cookieBanner?.classList.add('hidden');
+      closeModal('cookie-modal');
+    });
+
+    // Legal modals
+    const legalFragments = {
+      terms: { en: 'assets/legal/terms.en.md', fr: 'assets/legal/terms.fr.md', ar: 'assets/legal/terms.ar.md' },
+      privacy: { en: 'assets/legal/privacy.en.md', fr: 'assets/legal/privacy.fr.md', ar: 'assets/legal/privacy.ar.md' }
+    };
+    document.getElementById('privacy-close')?.addEventListener('click', () => closeModal('privacy-modal'));
+    document.getElementById('terms-close')?.addEventListener('click', () => closeModal('terms-modal'));
+    document.querySelectorAll('[class*="modal-backdrop"]').forEach(backdrop => {
+      backdrop.addEventListener('click', () => {
+        closeModal('terms-modal');
+        closeModal('privacy-modal');
+        closeModal('auth-modal');
+        closeModal('signup-modal');
+        closeModal('profile-modal');
+        closeModal('cookie-modal');
+        closeModal('ai-chat-modal');
+      });
+    });
+    function loadLegal(kind) {
+      const url = legalFragments[kind]?.[currentLang];
+      if (!url) return;
+      fetch(url).then(r => {
+        if (!r.ok) throw new Error('Failed to load legal text');
+        return r.text();
+      }).then(html => {
+        const body = document.getElementById(kind === 'terms' ? 'terms-body' : 'privacy-body');
+        if (body) body.innerHTML = html;
+      }).catch(err => {
+        const body = document.getElementById(kind === 'terms' ? 'terms-body' : 'privacy-body');
+        if (body) body.textContent = 'Legal text is unavailable right now.';
+      });
+    }
+    document.querySelector('a[href="#privacy"]')?.addEventListener('click', (e) => { e.preventDefault(); openModal('privacy-modal'); loadLegal('privacy'); });
+    document.querySelector('a[href="#terms"]')?.addEventListener('click', (e) => { e.preventDefault(); openModal('terms-modal'); loadLegal('terms'); });
+
+    // Captcha
+    let captchaAnswer = 0;
+    let captchaAnswerModal = 0;
+    const captchaBox = document.getElementById('captcha-q');
+    const refreshBtn = document.getElementById('captcha-refresh');
+    const captchaBoxModal = document.getElementById('captcha-q-modal');
+    const modalRefreshBtn = document.querySelector('[data-target="captcha-q-modal"]');
+
+    function refreshInline() {
+      const a = Math.floor(Math.random() * 9) + 1;
+      const b = Math.floor(Math.random() * 9) + 1;
+      captchaAnswer = a + b;
+      if (captchaBox) captchaBox.textContent = `${a} + ${b} = ?`;
+    }
+    function refreshModal() {
+      const a = Math.floor(Math.random() * 9) + 1;
+      const b = Math.floor(Math.random() * 9) + 1;
+      captchaAnswerModal = a + b;
+      if (captchaBoxModal) captchaBoxModal.textContent = `${a} + ${b} = ?`;
+    }
+    refreshBtn?.addEventListener('click', refreshInline);
+    modalRefreshBtn?.addEventListener('click', refreshModal);
+    refreshModal();
+    refreshInline();
+
+    // Auth form handlers (shared with index.html)
+    // Signup form (page) - not on service page but kept for consistency
+    // Login form
+    document.getElementById('login-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.target;
+      fetch('api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: (form.username.value || '').trim(), password: form.password.value || '' }),
+        credentials: 'include',
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (!data.ok) throw new Error(data.error || 'Login failed');
+          closeModal('auth-modal');
+          window.location.href = data.user.role === 'admin' ? '/admin.html' : '/dashboard.html';
+        })
+        .catch(err => alert(err.message));
+    });
+
+    // Signup form (modal)
+    document.getElementById('signup-form-modal')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const pwd = form.password.value || '';
+      const confirm = form.confirm.value || '';
+      const captcha = (form.captcha.value || '').trim();
+      if (pwd !== confirm) { alert('Passwords do not match.'); return; }
+      if (captcha !== String(captchaAnswerModal)) { alert('Captcha answer is incorrect.'); refreshModal(); form.captcha.value = ''; return; }
+      fetch('api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: (form.username.value || '').trim(), password: form.password.value })
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (!data.ok) throw new Error(data.error || 'Sign up failed');
+          closeModal('signup-modal');
+          alert('Account created successfully.');
+        })
+        .catch(err => alert(err.message));
+    });
+
+    // Logout
+    document.getElementById('logout-btn')?.addEventListener('click', () => {
+      fetch('api/logout', { method: 'POST', credentials: 'include' })
+        .then(() => { window.location.href = '/'; });
+    });
+
+    // Init
+    renderService();
+    renderTiers(false);
+    const savedLang = localStorage.getItem('lang');
+    if (savedLang) { setLanguage(savedLang); langToggle.textContent = document.querySelector(`.lang-option[data-lang="${savedLang}"]`)?.textContent?.trim() || 'English'; }
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); document.getElementById('theme-toggle').textContent = savedTheme === 'dark' ? '🌙' : '☀️'; }
+    const yearEl = document.getElementById('current-year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+  </script>
+  <!-- Services data for cart (main.js uses servicesExtended) -->
+  <script>
+    window.servicesExtended = [
+      { id: 'bug-pred', name: 'Bug Prediction', price: 0.25, currency: 'Coins' },
+      { id: 'doc-gen', name: 'Doc Generator', price: 0.15, currency: 'Coins' },
+      { id: 'code-review', name: 'AI Code Review', price: 0.20, currency: 'Coins' },
+      { id: 'meeting', name: 'Meeting Summarizer', price: 0.18, currency: 'Coins' },
+      { id: 'sql', name: 'SQL Optimizer', price: 0.30, currency: 'Coins' },
+      { id: 'legacy', name: 'Legacy Migration', price: 0.50, currency: 'Coins' },
+      { id: 'doc-intel', name: 'Document Intelligence', price: 0.40, currency: 'Coins' }
+    ];
+  </script>
+  <script src="assets/js/main.js?v=20260614v2"></script>
+  <script>
+    // Initialize cart and addToCartBtn after main.js loads
+    loadCart();
+    
+    // Override Add to Cart button to use shared cart function
+    document.getElementById('addToCartBtn')?.addEventListener('click', () => {
+      if (window.currentService) {
+        addToCart(window.currentService.id);
+      }
+    });
+
+    // Cart icon - open cart modal (after main.js loads)
+    document.getElementById('cartIcon')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openCartModal();
+    });
+  </script>
+</body>
+</html>

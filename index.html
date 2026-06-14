@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=Ubuntu:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20260612v7">
-  <link rel="stylesheet" href="assets/css/dashboard.css?v=20260612v7">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20260614v5">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20260614v5">
 </head>
 <body>
   <nav class="navbar">
@@ -32,6 +32,8 @@
           </ul>
         </div>
         <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">☀️</button>
+
+        <!-- AI Chat Trigger (Consult AI) - Original Design -->
         <button id="open-ai-chat" class="ai-chat-trigger" aria-label="Consult AI">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
             <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 1 1 0 2h-1v1a2 2 0 1 1-4 0v-1H9v1a2 2 0 1 1-4 0v-1H4a1 1 0 1 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2z"/>
@@ -39,10 +41,25 @@
           <span class="ai-chat-label">Consult AI</span>
         </button>
 
-        <!-- Logged-out -->
+        <!-- Cart Icon -->
+        <div class="icon-wrapper cart-icon-wrapper" id="cartIcon">
+          <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"/>
+            <circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+          <span class="cart-badge">0</span>
+        </div>
+
+        <!-- Logged-out: Sign In (green user icon) / Sign Up (blue) -->
         <div id="nav-auth-guest" class="nav-auth-group">
-          <button id="open-auth" class="btn btn-primary auth-cta" type="button">Log in</button>
-          <button id="open-signup" class="btn btn-primary auth-cta" type="button" style="margin-left:6px;">Sign up</button>
+          <button id="open-auth" class="btn btn-signin auth-cta" type="button" aria-label="Sign In">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </button>
+          <button id="open-signup" class="btn btn-primary auth-cta" type="button">Sign Up</button>
         </div>
 
         <!-- Logged-in (hidden initially) -->
@@ -69,9 +86,19 @@
   <section id="home" class="hero">
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="container hero-content">
-      <h1 class="hero-title anim-in">Nebulous</h1>
+      <div class="headline-container" id="headlineContainer">
+        <h1 id="dynamicHeadline" class="headline gradient-text">Nebulous</h1>
+      </div>
       <p class="hero-subtitle anim-in" data-i18n="hero.subtitle">Engineering the Future, Together.</p>
-      <a href="#signup" class="cta-button anim-in" data-i18n="hero.cta">Get Started</a>
+      <!-- Get Started Button (Fixed - now a button) -->
+      <button class="cta-button" data-i18n="hero.cta" onclick="document.getElementById('signup').scrollIntoView({behavior: 'smooth'})">Get Started</button>
+    </div>
+    <!-- Ghost scroll indicator -->
+    <div class="ghost-scroll" onclick="document.getElementById('pricing').scrollIntoView({behavior: 'smooth'})" style="cursor: pointer;">
+      <span>View Plans</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+      </svg>
     </div>
   </section>
 
@@ -99,6 +126,19 @@
         </div>
         <button type="submit" class="submit-button" data-i18n="signup.submit">Sign up</button>
       </form>
+      <p class="divider"><span data-i18n="auth.social">Or continue with</span></p>
+      <div class="social-row">
+        <button aria-label="Google" class="social-round" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+        </button>
+        <button aria-label="X" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></button>
+        <button aria-label="Facebook" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></button>
+      </div>
       <p id="signup-success" class="form-success hidden" data-i18n="signup.success">Account created successfully.</p>
     </div>
   </section>
@@ -107,28 +147,25 @@
     <div class="container">
       <h2 class="section-title anim-in" data-i18n="services.title">Services</h2>
       <p class="section-description anim-in" data-i18n="services.description">Select a service to see how Nebulous can help.</p>
-      <div class="services-grid">
-        <div class="service-card anim-in" data-service="software">
-          <div class="service-icon">💻</div>
-          <h3 data-i18n="services.software">Software Development</h3>
-          <p data-i18n="services.softwareShort">Software apps for individuals and business, built fast and reliable.</p>
-          <div class="service-detail hidden" data-i18n="services.softwareDetail">Nebulous builds complete software solutions: desktop and Android application packages, full-stack web platforms, and cloud-native services. We serve small projects with fast delivery and enterprise teams with secure, scalable architecture. Our process covers requirements, design, engineering, testing, and deployment. We also provide ongoing support and integrations so your systems stay reliable as you grow.</div>
-          <button type="button" class="service-toggle" data-i18n="services.readMore">Learn more</button>
+      <div class="services-grid" id="servicesGrid"></div>
+    </div>
+  </section>
+
+  <section id="pricing" class="pricing">
+    <div class="container">
+      <h2 class="section-title anim-in">Subscription Plans</h2>
+      <p class="section-description anim-in">Choose the plan that fits your needs. Save 20% with annual billing.</p>
+      <div class="pricing-section" id="pricingSection">
+        <div class="toggle-row">
+          <span class="toggle-label active" id="monthlyLabel">Monthly</span>
+          <label class="toggle" aria-label="Billing cycle">
+            <input type="checkbox" id="billingToggle">
+            <span class="track"></span>
+            <span class="thumb"></span>
+          </label>
+          <span class="toggle-label" id="annualLabel">Annual <span class="save-badge">Save 20%</span></span>
         </div>
-        <div class="service-card anim-in" data-service="cloud">
-          <div class="service-icon">☁️</div>
-          <h3 data-i18n="services.cloud">Cloud Solutions</h3>
-          <p data-i18n="services.cloudShort">Cloud services and scalable hosting built for reliability.</p>
-          <div class="service-detail hidden" data-i18n="services.cloudDetail">We provide cloud infrastructure and managed services so you can focus on your product. Our offering includes VPS hosting, domain setup, storage and backup design, container and serverless deployment, monitoring, and incident response. We design for cost efficiency, uptime, and security, whether you are launching a new workload or migrating an existing one.</div>
-          <button type="button" class="service-toggle" data-i18n="services.readMore">Learn more</button>
-        </div>
-        <div class="service-card anim-in" data-service="ai">
-          <div class="service-icon">🤖</div>
-          <h3 data-i18n="services.ai">AI Integration</h3>
-          <p data-i18n="services.aiShort">AI systems that improve decisions and automate workflows.</p>
-          <div class="service-detail hidden" data-i18n="services.aiDetail">We integrate practical AI into your business: document understanding, recommendation systems, forecasting, automation workflows, and conversational assistants. We evaluate fit first, then deliver production-ready models, prompt pipelines, data prep, and monitoring. The goal is measurable impact: faster operations, lower cost, better customer experience, and decisions backed by data.</div>
-          <button type="button" class="service-toggle" data-i18n="services.readMore">Learn more</button>
-        </div>
+        <div class="tiers-grid" id="tiersGrid"></div>
       </div>
     </div>
   </section>
@@ -179,6 +216,45 @@
       <button id="cookie-settings-trigger" class="footer-settings" data-i18n="footer.cookieSettings">Cookie Settings</button>
     </div>
   </footer>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="modal hidden" aria-modal="true" role="dialog">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog cart-dialog">
+      <div class="modal-header">
+        <h3>Shopping Cart</h3>
+        <button id="cart-modal-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="cart-body">
+        <div id="cart-empty" class="cart-empty hidden">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 16px; color: var(--muted);">
+            <circle cx="9" cy="21" r="1"/>
+            <circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+          <p>Your cart is empty</p>
+          <span class="cart-empty-hint">Add services to get started</span>
+        </div>
+        <div id="cart-items" class="cart-items hidden"></div>
+        <div id="cart-footer" class="cart-footer hidden">
+          <div class="cart-total">
+            <span>Total</span>
+            <span id="cart-total-price">0 DZD</span>
+          </div>
+          <div class="cart-actions">
+            <button id="cart-delete-selected" class="btn btn-delete-selected" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              Delete Selected
+            </button>
+            <button id="cart-checkout" class="btn btn-checkout" disabled>Checkout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-modal="true">
     <div class="cookie-inner">
@@ -315,6 +391,19 @@
         </div>
         <button type="submit" class="submit-button" data-i18n="signup.submit">Sign up</button>
       </form>
+      <p class="divider"><span data-i18n="auth.social">Or continue with</span></p>
+      <div class="social-row">
+        <button aria-label="Google" class="social-round" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+        </button>
+        <button aria-label="X" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></button>
+        <button aria-label="Facebook" class="social-round" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></button>
+      </div>
     </div>
   </div>
 
@@ -485,6 +574,10 @@
         </form>
       </div>
     </div>
-  </section>
+  </div>
 
-  <script src="assets/js/main.js?v=20260612v7"></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/main.js?v=20260614v2"></script>
+</body>
+</html>
